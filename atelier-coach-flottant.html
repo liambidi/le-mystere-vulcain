@@ -1,0 +1,1493 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etabli du coach flottant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif&display=swap">
+<style>
+/* =====================================================================
+   L'ETABLI
+   Panneau d'instrument en email pale. Il ne doit jamais se confondre
+   avec l'ecran de jeu qu'il sert a juger, qui est sombre. D'ou le
+   renversement de valeurs : chrome clair, piece sombre.
+   ===================================================================== */
+:root {
+  --etabli:      #d6dce3;
+  --etabli-2:    #c3ccd6;
+  --panneau:     #f5f7f9;
+  --panneau-2:   #e9edf1;
+  --encre:       #14202c;
+  --encre-2:     #5b6a79;
+  --encre-3:     #8794a1;
+  --filet:       #b6c1cc;
+  --filet-fort:  #94a3b1;
+  --action:      #0d6478;
+  --action-clair:#e0f0f4;
+  --en-ligne:    #2c7a4b;
+  --deplace:     #ad3a2c;
+
+  /* Jetons recopies du jeu, sans retouche. Source : index.html et
+     components/GameLevel.tsx. Un aperçu approchant mentirait sur les
+     contrastes, c'est-a-dire sur ce qui se juge ici. */
+  --jeu-900:   #0f172a;
+  --jeu-800:   #1e293b;
+  --jeu-700:   #334155;
+  --jeu-600:   #475569;
+  --jeu-fond:  #030711;
+  --jeu-accent:#38bdf8;
+  --jeu-or:    #fbbf24;
+  --jeu-creme: #f3ead9;
+  --jeu-brun:  #7b4f12;
+  --jeu-sepia: #5f5648;
+  --jeu-noir:  #20222a;
+
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--etabli);
+  color: var(--encre);
+  font-family: 'Archivo', 'Segoe UI', system-ui, sans-serif;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; border-radius: 3px; }
+
+/* ---------- Ossature ---------- */
+.atelier {
+  display: grid;
+  grid-template-columns: 404px minmax(0, 1fr);
+  height: 100vh;
+}
+@media (max-width: 1080px) {
+  .atelier { grid-template-columns: 1fr; height: auto; }
+}
+
+/* ---------- Le rail de reglages ---------- */
+.rail {
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--panneau);
+  border-right: 1px solid var(--filet-fort);
+  display: flex;
+  flex-direction: column;
+}
+.rail-tete {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--panneau);
+  border-bottom: 1px solid var(--filet);
+  padding: 16px 18px 12px;
+}
+.rail-tete h1 {
+  margin: 0 0 2px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.rail-tete p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--encre-2);
+  max-width: 46ch;
+}
+.compteur-ligne {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 11px;
+}
+.compteur {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--panneau-2);
+  border: 1px solid var(--filet);
+  color: var(--encre-2);
+}
+.compteur[data-actif="oui"] {
+  background: #f7e3e0;
+  border-color: #e0b3ac;
+  color: var(--deplace);
+}
+.bouton-fin {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--filet-fort);
+  background: var(--panneau-2);
+  color: var(--encre-2);
+}
+.bouton-fin:hover { background: #dde3e9; color: var(--encre); }
+
+/* ---------- Groupes ---------- */
+.groupe { border-bottom: 1px solid var(--filet); }
+.groupe > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 11px 18px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--encre-2);
+  user-select: none;
+}
+.groupe > summary::-webkit-details-marker { display: none; }
+.groupe > summary:hover { background: var(--panneau-2); color: var(--encre); }
+.groupe > summary::before {
+  content: '';
+  width: 0; height: 0;
+  border-left: 5px solid var(--encre-3);
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  transition: transform .15s;
+  flex: none;
+}
+.groupe[open] > summary::before { transform: rotate(90deg); }
+.groupe > summary .pastille-groupe {
+  margin-left: auto;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--deplace);
+}
+.groupe-corps { padding: 4px 18px 16px; display: flex; flex-direction: column; gap: 15px; }
+
+/* ---------- Un reglage ---------- */
+.reglage { display: flex; flex-direction: column; gap: 6px; }
+.reglage-tete { display: flex; align-items: baseline; gap: 7px; }
+.reglage-titre { font-size: 12.5px; font-weight: 600; }
+.reglage-titre[data-deplace="oui"]::after {
+  content: '';
+  display: inline-block;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--deplace);
+  margin-left: 6px;
+  vertical-align: 1px;
+}
+.etiquette-cumul {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  padding: 2px 5px;
+  border-radius: 3px;
+  background: #e4edf6;
+  border: 1px solid #b8cee0;
+  color: #2b5e82;
+}
+.reglage-aide { font-size: 11.5px; line-height: 1.45; color: var(--encre-2); margin: -1px 0 2px; }
+.reglage-valeur {
+  margin-left: auto;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--encre-2);
+}
+
+/* choix en boutons */
+.choix { display: flex; flex-wrap: wrap; gap: 5px; }
+.choix button {
+  position: relative;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--filet-fort);
+  background: #fff;
+  color: var(--encre-2);
+  text-align: left;
+}
+.choix button:hover { border-color: var(--action); color: var(--encre); }
+.choix button[aria-pressed="true"] {
+  background: var(--action);
+  border-color: var(--action);
+  color: #fff;
+  font-weight: 600;
+}
+.choix button .marque-ligne {
+  display: inline-block;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--en-ligne);
+  margin-left: 6px;
+  vertical-align: 1px;
+}
+.choix button[aria-pressed="true"] .marque-ligne { background: #9de8b9; }
+
+/* cases cumulables */
+.cases { display: flex; flex-direction: column; gap: 3px; }
+.case {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.case:hover { background: var(--panneau-2); }
+.case input { margin: 2px 0 0; accent-color: var(--action); width: 15px; height: 15px; flex: none; }
+.case-texte b { display: block; font-size: 12.5px; font-weight: 600; }
+.case-texte span { display: block; font-size: 11.5px; line-height: 1.4; color: var(--encre-2); }
+
+/* curseur */
+.curseur-ligne { display: flex; align-items: center; gap: 10px; }
+input[type="range"] { flex: 1; accent-color: var(--action); min-width: 0; }
+
+/* champs de prose */
+.champ textarea, .champ input[type="text"] {
+  width: 100%;
+  border: 1px solid var(--filet-fort);
+  border-radius: 6px;
+  padding: 7px 9px;
+  background: #fff;
+  font-size: 12.5px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.champ-pied { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+.lien-nu {
+  background: none; border: none; padding: 0;
+  font-size: 11px; font-weight: 600; color: var(--action);
+  text-decoration: underline; text-underline-offset: 2px;
+}
+
+/* ---------- Recette ---------- */
+.recette { padding: 16px 18px 26px; background: var(--panneau-2); border-top: 1px solid var(--filet-fort); }
+.recette h2 {
+  margin: 0 0 3px; font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.09em; color: var(--encre-2);
+}
+.recette p.sous { margin: 0 0 10px; font-size: 11.5px; color: var(--encre-2); line-height: 1.45; }
+.recette-liste {
+  margin: 0 0 11px; padding: 10px 12px;
+  background: #fff; border: 1px solid var(--filet);
+  border-radius: 7px; font-size: 12px; line-height: 1.6;
+  max-height: 240px; overflow-y: auto;
+}
+.recette-liste ul { margin: 0; padding-left: 17px; }
+.recette-liste li { margin-bottom: 3px; }
+.recette-liste li b { font-weight: 600; }
+.recette-liste .rien { color: var(--encre-3); font-style: italic; }
+.recette textarea {
+  width: 100%; height: 62px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; line-height: 1.5;
+  border: 1px solid var(--filet-fort); border-radius: 6px; padding: 7px 9px;
+  background: #fff; resize: vertical;
+}
+.recette-boutons { display: flex; gap: 7px; margin-top: 8px; flex-wrap: wrap; }
+.bouton-plein {
+  font-size: 12px; font-weight: 600; padding: 7px 13px;
+  border-radius: 6px; border: 1px solid var(--action);
+  background: var(--action); color: #fff;
+}
+.bouton-plein:hover { background: #0a5464; }
+.bouton-vide {
+  font-size: 12px; font-weight: 600; padding: 7px 13px;
+  border-radius: 6px; border: 1px solid var(--filet-fort);
+  background: #fff; color: var(--encre-2);
+}
+.bouton-vide:hover { border-color: var(--action); color: var(--action); }
+
+/* =====================================================================
+   LA SCENE : l'ecran de jeu reel, avec le coach flottant dedans
+   ===================================================================== */
+.scene {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background:
+    repeating-linear-gradient(45deg, #cad2da 0 8px, #c4ccd5 8px 16px);
+}
+.scene-tete {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: var(--panneau);
+  border-bottom: 1px solid var(--filet-fort);
+  flex-wrap: wrap;
+}
+.scene-tete .titre {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.09em; color: var(--encre-2);
+}
+.largeurs { display: flex; gap: 4px; margin-left: auto; }
+.largeurs button {
+  font-size: 11.5px; font-weight: 500; padding: 5px 10px;
+  border-radius: 6px; border: 1px solid var(--filet-fort);
+  background: #fff; color: var(--encre-2);
+}
+.largeurs button[aria-pressed="true"] {
+  background: var(--action); border-color: var(--action); color: #fff; font-weight: 600;
+}
+.bouton-rejouer {
+  font-size: 11.5px; font-weight: 600; padding: 5px 11px;
+  border-radius: 6px; border: 1px solid var(--action);
+  background: var(--action-clair); color: var(--action);
+}
+.bouton-rejouer:hover { background: var(--action); color: #fff; }
+
+.scene-corps {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  padding: 18px;
+}
+
+/* Le cadre qui contient l'ecran de jeu. C'est lui qui borne le coach :
+   le coach se colle a son coin bas droit, pas a celui du navigateur. */
+.cadre {
+  position: relative;
+  width: 100%;
+  max-width: 1180px;
+  height: 720px;
+  min-height: 720px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--jeu-900);
+  box-shadow: 0 18px 46px rgba(4, 10, 20, .42);
+  transition: max-width .25s ease;
+}
+.cadre[data-largeur="mobile"]  { max-width: 390px; }
+.cadre[data-largeur="tablette"]{ max-width: 834px; }
+
+/* ---------- Reproduction de l'ecran de jeu ---------- */
+.jeu {
+  position: absolute; inset: 0;
+  overflow: auto;
+  padding: 20px 22px 28px;
+  background:
+    radial-gradient(760px 380px at 82% -8%, rgba(56,189,248,.10), transparent 70%),
+    radial-gradient(680px 420px at 8% 108%, rgba(99,102,241,.13), transparent 70%),
+    var(--jeu-900);
+  color: #fff;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+.jeu-etoiles { position: absolute; inset: 0; pointer-events: none; }
+.jeu-etoiles i {
+  position: absolute; border-radius: 50%; background: #fff;
+  animation: scintille 4s ease-in-out infinite;
+}
+@keyframes scintille { 0%,100% { opacity: .12 } 50% { opacity: .55 } }
+
+.jeu-barre {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+  color: rgba(255,255,255,.45); margin-bottom: 14px;
+}
+.jeu-barre .puce {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--jeu-accent); box-shadow: 0 0 9px rgba(56,189,248,.8);
+}
+.jeu-consigne {
+  border-left: 3px solid rgba(251,191,36,.7);
+  padding-left: 16px; margin-bottom: 20px; position: relative; z-index: 2;
+}
+.jeu-consigne h3 {
+  margin: 0 0 6px; color: var(--jeu-or);
+  font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
+}
+.jeu-consigne p.enonce {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 20px; line-height: 1.28; color: #eff6ff;
+  margin: 0 0 6px; max-width: 68ch;
+}
+.jeu-consigne p.astuce { margin: 0; font-size: 12px; font-style: italic; color: rgba(251,191,36,.8); }
+
+/* L'encart coach d'origine. Reglable, puisque son sort est justement
+   l'un des arbitrages : supprime, garde en doublon, ou reduit a une ligne. */
+.encart-origine {
+  background: var(--jeu-creme); color: var(--jeu-noir);
+  border: 1px solid rgba(0,0,0,.1); border-radius: 12px;
+  padding: 12px; margin-bottom: 20px; position: relative; z-index: 2;
+  box-shadow: 0 10px 24px rgba(0,0,0,.2);
+}
+.encart-origine .surtitre {
+  color: var(--jeu-brun); font-weight: 700; font-size: 11px;
+  text-transform: uppercase; letter-spacing: .07em; margin-bottom: 4px;
+}
+.encart-origine .question { font-size: 15px; font-weight: 700; line-height: 1.3; margin: 0 0 6px; }
+.encart-origine .consigne { font-size: 12.8px; line-height: 1.5; color: var(--jeu-sepia); opacity: .85; margin: 0; }
+.encart-origine .source { font-size: 11px; color: #8a6a2f; opacity: .75; margin: 4px 0 0; }
+.encart-origine[data-forme="ligne"] { padding: 8px 12px; }
+.encart-origine[data-forme="ligne"] .surtitre,
+.encart-origine[data-forme="ligne"] .consigne,
+.encart-origine[data-forme="ligne"] .source { display: none; }
+.encart-origine[data-forme="ligne"] .question { font-size: 13.5px; margin: 0; }
+.encart-origine[data-forme="aucun"] { display: none; }
+
+.jeu-plateau {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 26px;
+  background: rgba(3,7,17,.7);
+  border: 1px solid rgba(56,189,248,.15);
+  border-radius: 22px; padding: 18px; position: relative; z-index: 2;
+}
+.cadre[data-largeur="mobile"] .jeu-plateau { grid-template-columns: 1fr; gap: 14px; }
+.colonne h2 {
+  font-size: 14px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .1em; margin: 0 0 14px;
+}
+.colonne.concepts h2 { color: var(--jeu-accent); }
+.colonne.exemples h2 { color: var(--jeu-or); }
+.carte {
+  border: 1px solid rgba(51,65,85,.5);
+  background: rgba(30,41,59,.4);
+  border-radius: 16px; padding: 14px 16px; margin-bottom: 12px;
+  backdrop-filter: blur(6px);
+}
+.carte.terme { font-weight: 700; font-size: 13.5px; color: #f1f5f9; }
+.carte.terme.choisie {
+  background: rgba(30,41,59,.85);
+  border-color: var(--jeu-accent);
+  box-shadow: 0 0 20px rgba(56,189,248,.4);
+}
+.carte.exemple { background: rgba(30,41,59,.3); }
+.carte.exemple b { display: block; font-size: 13px; color: #e2e8f0; margin-bottom: 5px; }
+.carte.exemple span { display: block; font-size: 11.8px; line-height: 1.5; color: rgba(203,213,225,.72); }
+
+/* =====================================================================
+   LE COACH FLOTTANT
+   ===================================================================== */
+.coach {
+  position: absolute;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  --taille: 60px;
+  --marge: 24px;
+  --teinte: #38bdf8;
+  --badge: #fbbf24;
+  bottom: var(--marge);
+  right: var(--marge);
+}
+.coach[data-cote="gauche"] { right: auto; left: var(--marge); align-items: flex-start; }
+
+/* --- la pastille --- */
+.coach-pastille {
+  position: relative;
+  width: var(--taille);
+  height: var(--taille);
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  background: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--teinte);
+  transition: transform .18s ease;
+}
+.coach-pastille:hover { transform: translateY(-2px) scale(1.04); }
+.coach-pastille:active { transform: scale(.97); }
+
+.coach-socle { position: absolute; inset: 0; border-radius: 50%; }
+.coach[data-socle="plein"]  .coach-socle { background: #0b1220; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 8px 22px rgba(0,0,0,.5); }
+.coach[data-socle="verre"]  .coach-socle { background: rgba(15,23,42,.62); backdrop-filter: blur(9px); border: 1px solid color-mix(in srgb, var(--teinte) 42%, transparent); box-shadow: 0 8px 26px rgba(0,0,0,.45); }
+.coach[data-socle="halo"]   .coach-socle { background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--teinte) 32%, transparent), rgba(8,13,24,.92) 72%); border: 1px solid color-mix(in srgb, var(--teinte) 30%, transparent); }
+.coach[data-socle="aucun"]  .coach-socle { background: none; border: none; }
+
+.coach-dessin { position: relative; width: 74%; height: 74%; display: grid; place-items: center; }
+.coach[data-socle="aucun"] .coach-dessin { width: 100%; height: 100%; }
+.coach-dessin svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* --- animations permanentes, cumulables --- */
+.coach[data-flottement="oui"] .coach-pastille { animation: flotte 3.6s ease-in-out infinite; }
+@keyframes flotte { 0%,100% { translate: 0 0 } 50% { translate: 0 -7px } }
+
+.coach-halo {
+  position: absolute; inset: -12%;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--teinte) 44%, transparent) 0%, transparent 68%);
+  opacity: 0; pointer-events: none;
+}
+.coach[data-halo="oui"] .coach-halo { animation: respire-halo 3.2s ease-in-out infinite; }
+@keyframes respire-halo { 0%,100% { opacity: .22; scale: .92 } 50% { opacity: .62; scale: 1.1 } }
+
+.coach-anneau {
+  position: absolute; inset: -9%;
+  border-radius: 50%;
+  border: 1.5px dashed color-mix(in srgb, var(--teinte) 62%, transparent);
+  opacity: 0; pointer-events: none;
+}
+.coach[data-anneau="oui"] .coach-anneau { opacity: 1; animation: tourne 9s linear infinite; }
+@keyframes tourne { to { rotate: 360deg } }
+
+.coach-scan {
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  opacity: 0; pointer-events: none;
+}
+.coach-scan::after {
+  content: '';
+  position: absolute; left: -20%; right: -20%; height: 26%;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--teinte) 70%, transparent), transparent);
+  top: -30%;
+}
+.coach[data-scan="oui"] .coach-scan { opacity: 1; }
+.coach[data-scan="oui"] .coach-scan::after { animation: balaye 2.8s ease-in-out infinite; }
+@keyframes balaye { 0% { top: -30% } 55%,100% { top: 108% } }
+
+.coach-etincelles { position: absolute; inset: -18%; pointer-events: none; opacity: 0; }
+.coach[data-etincelles="oui"] .coach-etincelles { opacity: 1; }
+.coach-etincelles i {
+  position: absolute; width: 3px; height: 3px; border-radius: 50%;
+  background: var(--teinte);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--teinte) 80%, transparent);
+  animation: derive 4.4s linear infinite;
+}
+.coach-etincelles i:nth-child(1) { left: 12%; top: 68%; animation-delay: 0s }
+.coach-etincelles i:nth-child(2) { left: 78%; top: 74%; animation-delay: .9s }
+.coach-etincelles i:nth-child(3) { left: 46%; top: 86%; animation-delay: 1.9s }
+.coach-etincelles i:nth-child(4) { left: 88%; top: 40%; animation-delay: 2.9s }
+@keyframes derive {
+  0%   { translate: 0 0; opacity: 0 }
+  18%  { opacity: 1 }
+  100% { translate: -6px -34px; opacity: 0 }
+}
+
+.coach[data-respiration="oui"] .coach-dessin { animation: respire 4.2s ease-in-out infinite; }
+@keyframes respire { 0%,100% { scale: 1 } 50% { scale: 1.06 } }
+
+/* --- la pastille de message non lu --- */
+.coach-badge {
+  position: absolute; top: -2px; right: -2px;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 999px;
+  background: var(--badge);
+  color: #1a1206;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10.5px; font-weight: 700; line-height: 18px;
+  text-align: center;
+  border: 2px solid #0b1220;
+  display: none;
+}
+.coach[data-badge="point"] .coach-badge,
+.coach[data-badge="pulse"] .coach-badge { display: block; min-width: 12px; width: 12px; height: 12px; padding: 0; font-size: 0; }
+.coach[data-badge="compteur"] .coach-badge { display: block; }
+.coach[data-badge="pulse"] .coach-badge { animation: bat 1.7s ease-in-out infinite; }
+@keyframes bat {
+  0%,100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--badge) 70%, transparent) }
+  60%     { box-shadow: 0 0 0 8px transparent }
+}
+.coach.est-ouvert .coach-badge { display: none; }
+
+/* --- l'animation d'apparition --- */
+.coach.entre[data-entree="atterrissage"] .coach-pastille { animation: atterrit .78s cubic-bezier(.2,1.5,.4,1) both; }
+@keyframes atterrit {
+  0%   { translate: 0 -180px; opacity: 0; scale: .5 }
+  62%  { translate: 0 10px;   opacity: 1; scale: 1.08 }
+  80%  { translate: 0 -5px;   scale: .98 }
+  100% { translate: 0 0;      scale: 1 }
+}
+.coach.entre[data-entree="materialisation"] .coach-pastille { animation: materialise 1.05s ease-out both; }
+@keyframes materialise {
+  0%   { opacity: 0; scale: 1.5; filter: blur(9px) brightness(3) }
+  40%  { opacity: .5; scale: .92; filter: blur(3px) brightness(2) }
+  70%  { opacity: 1; scale: 1.05; filter: blur(0) brightness(1.4) }
+  100% { opacity: 1; scale: 1;   filter: none }
+}
+.coach.entre[data-entree="orbite"] .coach-pastille { animation: orbite 1.05s cubic-bezier(.22,.8,.28,1) both; }
+@keyframes orbite {
+  0%   { translate: 190px -120px; rotate: 38deg; opacity: 0; scale: .55 }
+  70%  { translate: -14px 6px;    rotate: -8deg; opacity: 1; scale: 1.06 }
+  100% { translate: 0 0;          rotate: 0deg;  scale: 1 }
+}
+.coach.entre[data-entree="depliage"] .coach-pastille { animation: deplie .72s cubic-bezier(.2,1.4,.35,1) both; }
+@keyframes deplie {
+  0%   { scale: 0; rotate: -170deg; opacity: 0 }
+  100% { scale: 1; rotate: 0deg;    opacity: 1 }
+}
+.coach.entre[data-entree="signal"] .coach-pastille { animation: signal 1.15s ease-out both; }
+@keyframes signal {
+  0%   { opacity: 0; scale: .2 }
+  22%  { opacity: 1; scale: 1.18 }
+  34%  { opacity: .25; scale: .9 }
+  46%  { opacity: 1; scale: 1.1 }
+  58%  { opacity: .4; scale: .96 }
+  100% { opacity: 1; scale: 1 }
+}
+
+/* --- la bulle --- */
+.coach-bulle {
+  position: relative;
+  width: 320px;
+  max-width: min(78vw, 420px);
+  border-radius: 16px;
+  padding: 14px 16px;
+  transform-origin: bottom right;
+  display: none;
+}
+.coach[data-cote="gauche"] .coach-bulle { transform-origin: bottom left; }
+.coach.est-ouvert .coach-bulle { display: block; }
+
+.coach[data-bulle="parchemin"] .coach-bulle {
+  background: var(--jeu-creme); color: var(--jeu-noir);
+  border: 1px solid rgba(0,0,0,.1);
+  box-shadow: 0 16px 38px rgba(0,0,0,.45);
+}
+.coach[data-bulle="verre"] .coach-bulle {
+  background: rgba(15,23,42,.88); color: #e8eef6;
+  border: 1px solid color-mix(in srgb, var(--teinte) 34%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 16px 40px rgba(0,0,0,.55);
+}
+.coach[data-bulle="terminal"] .coach-bulle {
+  background: #060c16; color: #cfe6f2;
+  border: 1px solid color-mix(in srgb, var(--teinte) 46%, transparent);
+  border-radius: 6px;
+  font-family: 'IBM Plex Mono', monospace;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 16px 38px rgba(0,0,0,.5);
+}
+.coach[data-bulle="carte"] .coach-bulle {
+  background: linear-gradient(160deg, #142033, #0b1220);
+  color: #e6edf6;
+  border: 1px solid rgba(251,191,36,.34);
+  border-left: 3px solid var(--jeu-or);
+  border-radius: 10px;
+  box-shadow: 0 16px 38px rgba(0,0,0,.5);
+}
+
+.bulle-surtitre {
+  font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .1em; margin-bottom: 6px;
+  display: flex; align-items: center; gap: 6px;
+}
+.coach[data-bulle="parchemin"] .bulle-surtitre { color: var(--jeu-brun); }
+.coach[data-bulle="verre"] .bulle-surtitre,
+.coach[data-bulle="terminal"] .bulle-surtitre { color: var(--teinte); }
+.coach[data-bulle="carte"] .bulle-surtitre { color: var(--jeu-or); }
+.coach[data-titre="non"] .bulle-surtitre { display: none; }
+
+.bulle-question { font-size: 14.5px; font-weight: 700; line-height: 1.32; margin: 0 0 7px; }
+.coach[data-bulle="terminal"] .bulle-question { font-size: 13px; }
+.bulle-consigne { font-size: 12.6px; line-height: 1.5; margin: 0; opacity: .86; }
+.coach[data-bulle="parchemin"] .bulle-consigne { color: var(--jeu-sepia); }
+.bulle-source {
+  font-size: 10.8px; line-height: 1.45; margin: 8px 0 0;
+  padding-top: 7px; opacity: .68;
+  border-top: 1px solid currentColor;
+  border-top-color: color-mix(in srgb, currentColor 22%, transparent);
+  display: none;
+}
+.coach[data-source="oui"] .bulle-source { display: block; }
+
+.bulle-fermer {
+  position: absolute; top: 7px; right: 8px;
+  width: 22px; height: 22px; border-radius: 5px;
+  border: none; background: none;
+  font-size: 15px; line-height: 1; opacity: .42;
+  color: inherit;
+}
+.bulle-fermer:hover { opacity: 1; background: rgba(128,128,128,.18); }
+
+.bulle-queue { position: absolute; bottom: -7px; right: 26px; width: 14px; height: 14px; rotate: 45deg; display: none; }
+.coach[data-cote="gauche"] .bulle-queue { right: auto; left: 26px; }
+.coach[data-queue="oui"] .bulle-queue { display: block; }
+.coach[data-queue="oui"][data-bulle="parchemin"] .bulle-queue { background: var(--jeu-creme); border-right: 1px solid rgba(0,0,0,.1); border-bottom: 1px solid rgba(0,0,0,.1); }
+.coach[data-queue="oui"][data-bulle="verre"] .bulle-queue { background: rgba(15,23,42,.88); border-right: 1px solid color-mix(in srgb, var(--teinte) 34%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--teinte) 34%, transparent); }
+.coach[data-queue="oui"][data-bulle="terminal"] .bulle-queue { background: #060c16; border-right: 1px solid color-mix(in srgb, var(--teinte) 46%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--teinte) 46%, transparent); }
+.coach[data-queue="oui"][data-bulle="carte"] .bulle-queue { background: #0b1220; border-right: 1px solid rgba(251,191,36,.34); border-bottom: 1px solid rgba(251,191,36,.34); }
+
+/* ouverture de la bulle */
+.coach.est-ouvert[data-ouverture="depliage"] .coach-bulle { animation: bulle-deplie .34s cubic-bezier(.2,1.2,.35,1) both; }
+@keyframes bulle-deplie { from { opacity: 0; scale: .55; translate: 18px 22px } to { opacity: 1; scale: 1; translate: 0 0 } }
+.coach.est-ouvert[data-ouverture="glissement"] .coach-bulle { animation: bulle-glisse .3s ease-out both; }
+@keyframes bulle-glisse { from { opacity: 0; translate: 0 18px } to { opacity: 1; translate: 0 0 } }
+.coach.est-ouvert[data-ouverture="fondu"] .coach-bulle { animation: bulle-fondu .4s ease both; }
+@keyframes bulle-fondu { from { opacity: 0 } to { opacity: 1 } }
+.coach[data-ouverture="frappe"] .bulle-question,
+.coach[data-ouverture="frappe"] .bulle-consigne { overflow: hidden; }
+.coach.est-ouvert[data-ouverture="frappe"] .coach-bulle { animation: bulle-fondu .18s ease both; }
+.coach.est-ouvert[data-ouverture="frappe"] .bulle-question { animation: frappe-h .5s steps(24) both; }
+.coach.est-ouvert[data-ouverture="frappe"] .bulle-consigne { animation: frappe-h .75s steps(38) .38s both; }
+@keyframes frappe-h { from { max-height: 0; opacity: .3 } to { max-height: 140px; opacity: 1 } }
+
+@media (prefers-reduced-motion: reduce) {
+  .coach *, .coach { animation: none !important; }
+}
+
+/* ---------- pied de note ---------- */
+.note-pied {
+  padding: 10px 16px; font-size: 11.5px; line-height: 1.5;
+  color: var(--encre-2); background: var(--panneau);
+  border-top: 1px solid var(--filet-fort); flex: none;
+}
+.note-pied code {
+  font-family: 'IBM Plex Mono', monospace; font-size: 10.5px;
+  background: var(--panneau-2); padding: 1px 4px; border-radius: 3px;
+}
+</style>
+</head>
+<body>
+
+<div class="atelier">
+
+  <!-- ================= RAIL ================= -->
+  <div class="rail">
+    <div class="rail-tete">
+      <h1>Etabli du coach flottant</h1>
+      <p>L'aperçu de droite est l'ecran de l'etape 1, avec ses vrais jetons de couleur et ses vrais textes. Deplacez un reglage, le coach se recompose tout de suite.</p>
+      <div class="compteur-ligne">
+        <span class="compteur" id="compteur" data-actif="non">0 reglage deplace</span>
+        <button class="bouton-fin" id="btn-reset">Tout remettre au depart</button>
+      </div>
+    </div>
+
+    <div id="groupes"></div>
+
+    <div class="recette">
+      <h2>La recette</h2>
+      <p class="sous">Seulement ce que vous avez deplace. Le reste ne bougera pas dans le code.</p>
+      <div class="recette-liste" id="recette-liste"></div>
+      <textarea id="recette-compacte" spellcheck="false" aria-label="Recette compacte, a recopier ou a recoller"></textarea>
+      <div class="recette-boutons">
+        <button class="bouton-plein" id="btn-copier">Copier la recette</button>
+        <button class="bouton-vide" id="btn-recoller">Recoller une recette</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SCENE ================= -->
+  <div class="scene">
+    <div class="scene-tete">
+      <span class="titre">Aperçu, etape 1</span>
+      <button class="bouton-rejouer" id="btn-rejouer">Rejouer l'apparition</button>
+      <div class="largeurs" id="largeurs">
+        <button data-l="mobile">390</button>
+        <button data-l="tablette">834</button>
+        <button data-l="plein" aria-pressed="true">Plein</button>
+      </div>
+    </div>
+
+    <div class="scene-corps">
+      <div class="cadre" id="cadre" data-largeur="plein">
+
+        <div class="jeu">
+          <div class="jeu-etoiles" id="etoiles"></div>
+
+          <div class="jeu-barre">
+            <span class="puce"></span>
+            <span>Etape 1 sur 5</span>
+            <span style="opacity:.4">/</span>
+            <span>Poeme</span>
+          </div>
+
+          <div class="jeu-consigne">
+            <h3>L'Architecte des Savoirs</h3>
+            <p class="enonce">Associez chaque concept scientifique fondamental a sa definition precise. Comprenez les regles du jeu avant de decouvrir l'histoire.</p>
+            <p class="astuce">Prenez le temps de lire : ces notions sont les cles de l'enigme.</p>
+          </div>
+
+          <div class="encart-origine" id="encart-origine" data-forme="aucun">
+            <div class="surtitre">Coach contextuel</div>
+            <p class="question" id="origine-question"></p>
+            <p class="consigne" id="origine-consigne"></p>
+            <p class="source">Repere critique : les notions de theorie, anomalie et changement de cadre s'appuient sur une lecture epistemologique proche de Kuhn.</p>
+          </div>
+
+          <div class="jeu-plateau">
+            <div class="colonne concepts">
+              <h2>Concepts</h2>
+              <div class="carte terme choisie">L'Erreur de Signe (ou l'anomalie)</div>
+              <div class="carte terme">La Theorie que Pierre a batie</div>
+              <div class="carte terme">L'Argument Qualitatif</div>
+              <div class="carte terme">Le Facteur Oublie</div>
+              <div class="carte terme">La Simulation Numerique</div>
+            </div>
+            <div class="colonne exemples">
+              <h2>Definitions</h2>
+              <div class="carte exemple">
+                <b>Les 43 secondes d'arc de Mercure.</b>
+                <span>Il y a un bug. L'orbite de Mercure se decale un tout petit peu trop vite par rapport aux calculs. C'est infime, mais ca ne colle pas.</span>
+              </div>
+              <div class="carte exemple">
+                <b>La Mecanique Celeste de Newton.</b>
+                <span>Au 19eme siecle, c'est la verite absolue. Elle permet de predire la position de toutes les planetes a la seconde pres.</span>
+              </div>
+              <div class="carte exemple">
+                <b>La courbure de l'Espace-Temps.</b>
+                <span>Ce que Le Verrier ignore, c'est que proche du Soleil, la gravite de Newton ne marche plus parfaitement. Il manque la Relativite.</span>
+              </div>
+              <div class="carte exemple">
+                <b>Les Calculs de la Planete Vulcain.</b>
+                <span>Le Verrier determine la masse et la position exacte de cette planete hypothetique qu'il baptise Vulcain. Sur le papier, elle existe.</span>
+              </div>
+              <div class="carte exemple">
+                <b>C'est comme pour Neptune.</b>
+                <span>Le Verrier a deja decouvert Neptune par le calcul. Il reprend le meme argument : si Mercure bouge bizarrement, une autre planete tire dessus.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LE COACH -->
+        <div class="coach" id="coach">
+          <div class="coach-bulle" id="bulle">
+            <button class="bulle-fermer" id="btn-fermer" aria-label="Fermer">&times;</button>
+            <div class="bulle-surtitre"><span id="bulle-titre"></span></div>
+            <p class="bulle-question" id="bulle-question"></p>
+            <p class="bulle-consigne" id="bulle-consigne"></p>
+            <p class="bulle-source">Repere critique : les notions de theorie, anomalie et changement de cadre s'appuient sur une lecture epistemologique proche de Kuhn.</p>
+            <div class="bulle-queue"></div>
+          </div>
+          <button class="coach-pastille" id="pastille" aria-label="Ouvrir le coach">
+            <span class="coach-halo"></span>
+            <span class="coach-socle"></span>
+            <span class="coach-anneau"></span>
+            <span class="coach-dessin" id="dessin"></span>
+            <span class="coach-scan"></span>
+            <span class="coach-etincelles"><i></i><i></i><i></i><i></i></span>
+            <span class="coach-badge">1</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="note-pied">
+      Les textes affiches sont ceux du code, sans accents, tels que <code>constants.ts</code> les contient aujourd'hui. Les six avatars viennent du generateur SVG du skill <code>design</code>, modele <code>gemini-3.1-pro-preview</code>.
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   LES AVATARS
+   Injectes depuis les SVG produits par le skill design.
+   ============================================================ */
+const AVATARS = {
+"a1-casque": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\">\n  <title>Astronaut Explorer Avatar</title>\n  <g opacity=\"0.3\" fill=\"currentColor\">\n    <path d=\"M 26 40 L 18 40 A 8 8 0 0 0 18 56 L 26 56 Z\" />\n    <path d=\"M 94 40 L 102 40 A 8 8 0 0 1 102 56 L 94 56 Z\" />\n    <path d=\"M 30 68 C 15 85, 20 105, 35 110 Q 60 116 85 110 C 100 105, 105 85, 90 68 Q 60 88 30 68 Z\" />\n    <path d=\"M 30 68 A 36 36 0 1 1 90 68 Q 60 88 30 68 Z\" />\n    <path d=\"M 32 52 C 32 30, 88 30, 88 52 C 88 74, 32 74, 32 52 Z\" />\n  </g>\n  <g fill=\"currentColor\">\n    <circle cx=\"18\" cy=\"24\" r=\"4\" />\n    <circle cx=\"102\" cy=\"32\" r=\"4\" />\n    <circle cx=\"72\" cy=\"42\" r=\"1.5\" />\n    <circle cx=\"76\" cy=\"46\" r=\"1\" />\n    <path d=\"M 44 38 Q 44 42 40 42 Q 44 42 44 46 Q 44 42 48 42 Q 44 42 44 38 Z\" />\n    <path d=\"M 54 58 Q 54 60 52 60 Q 54 60 54 62 Q 54 60 56 60 Q 54 60 54 58 Z\" />\n    <circle cx=\"48\" cy=\"56\" r=\"1.5\" />\n    <circle cx=\"64\" cy=\"64\" r=\"1.5\" />\n  </g>\n  <g fill=\"none\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M 25 40 L 18 40 A 8 8 0 0 0 18 56 L 25 56\" />\n    <path d=\"M 18 40 L 18 24\" />\n    <path d=\"M 95 40 L 102 40 A 8 8 0 0 1 102 56 L 95 56\" />\n    <path d=\"M 102 40 L 102 32\" />\n    <path d=\"M 30 68 C 15 85, 20 105, 35 110 Q 60 116 85 110 C 100 105, 105 85, 90 68\" />\n    <path d=\"M 30 68 A 36 36 0 1 1 90 68 Q 60 88 30 68 Z\" />\n    <path d=\"M 32 52 C 32 30, 88 30, 88 52 C 88 74, 32 74, 32 52 Z\" />\n    <path d=\"M 38 76 Q 60 94 82 76\" />\n    <path d=\"M 60 88 L 60 113\" />\n    <rect x=\"36\" y=\"90\" width=\"10\" height=\"12\" rx=\"3\" />\n    <path d=\"M 74 94 L 84 94 M 74 102 L 84 102\" />\n    <circle cx=\"74\" cy=\"44\" r=\"7\" />\n    <path d=\"M 38 52 C 38 42, 44 36, 54 34 M 40 58 C 40 52, 44 48, 50 46\" stroke-width=\"3\" />\n  </g>\n</svg>",
+"a2-sonde": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\">\n  <title>Floating Companion Probe Robot</title>\n  <rect x=\"40\" y=\"108\" width=\"8\" height=\"10\" rx=\"4\" fill=\"currentColor\" fill-opacity=\"0.3\" />\n  <rect x=\"72\" y=\"108\" width=\"8\" height=\"10\" rx=\"4\" fill=\"currentColor\" fill-opacity=\"0.3\" />\n  <path d=\"M 60 24 Q 60 10 76 10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"6\" stroke-linecap=\"round\" />\n  <circle cx=\"76\" cy=\"10\" r=\"5\" fill=\"currentColor\" />\n  <path d=\"M 42 90 L 36 106 L 52 106 L 46 90 Z\" fill=\"currentColor\" fill-opacity=\"0.3\" stroke=\"currentColor\" stroke-width=\"6\" stroke-linejoin=\"round\" />\n  <path d=\"M 78 90 L 84 106 L 68 106 L 74 90 Z\" fill=\"currentColor\" fill-opacity=\"0.3\" stroke=\"currentColor\" stroke-width=\"6\" stroke-linejoin=\"round\" />\n  <line x1=\"24\" y1=\"50\" x2=\"30\" y2=\"50\" stroke=\"currentColor\" stroke-width=\"6\" stroke-linecap=\"round\" />\n  <line x1=\"90\" y1=\"50\" x2=\"96\" y2=\"50\" stroke=\"currentColor\" stroke-width=\"6\" stroke-linecap=\"round\" />\n  <rect x=\"30\" y=\"24\" width=\"60\" height=\"66\" rx=\"30\" fill=\"currentColor\" fill-opacity=\"0.3\" stroke=\"currentColor\" stroke-width=\"6\" />\n  <line x1=\"40\" y1=\"74\" x2=\"80\" y2=\"74\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\" />\n  <line x1=\"60\" y1=\"74\" x2=\"60\" y2=\"84\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\" />\n  <circle cx=\"60\" cy=\"48\" r=\"14\" fill=\"currentColor\" fill-opacity=\"0.3\" stroke=\"currentColor\" stroke-width=\"6\" />\n  <circle cx=\"60\" cy=\"48\" r=\"5\" fill=\"currentColor\" />\n  <circle cx=\"65\" cy=\"43\" r=\"2\" fill=\"currentColor\" />\n</svg>",
+"a3-hologramme": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\">\n  <title>Holographic Space Navigator</title>\n  <g stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <ellipse cx=\"60\" cy=\"108\" rx=\"35\" ry=\"6\" />\n    <ellipse cx=\"60\" cy=\"108\" rx=\"20\" ry=\"2.5\" />\n    <path d=\"M 25 108 L 25 112 C 25 115.3 40.7 118 60 118 C 79.3 118 95 115.3 95 112 L 95 108\" />\n    <line x1=\"60\" y1=\"105.5\" x2=\"60\" y2=\"110.5\" />\n    <line x1=\"45\" y1=\"107\" x2=\"45\" y2=\"111\" />\n    <line x1=\"75\" y1=\"107\" x2=\"75\" y2=\"111\" />\n    <g stroke-dasharray=\"2 6\">\n      <line x1=\"25\" y1=\"108\" x2=\"28\" y2=\"55\" />\n      <line x1=\"95\" y1=\"108\" x2=\"92\" y2=\"55\" />\n      <line x1=\"40\" y1=\"108\" x2=\"42\" y2=\"78\" />\n      <line x1=\"80\" y1=\"108\" x2=\"78\" y2=\"78\" />\n      <line x1=\"60\" y1=\"108\" x2=\"60\" y2=\"92\" />\n    </g>\n    <line x1=\"28\" y1=\"18\" x2=\"92\" y2=\"18\" stroke-dasharray=\"4 6 12 4 20 8\" />\n    <line x1=\"15\" y1=\"34\" x2=\"105\" y2=\"34\" stroke-dasharray=\"15 5 8 4 30 6\" />\n    <line x1=\"12\" y1=\"58\" x2=\"108\" y2=\"58\" stroke-dasharray=\"8 6 25 5 10 8\" />\n    <line x1=\"20\" y1=\"76\" x2=\"100\" y2=\"76\" stroke-dasharray=\"20 8 6 4 15 5\" />\n    <polygon points=\"48,15 72,15 88,30 92,55 78,78 60,92 42,78 28,55 32,30\" />\n    <polyline points=\"42,78 48,55 48,30 54,15\" />\n    <polyline points=\"78,78 72,55 72,30 66,15\" />\n    <line x1=\"60\" y1=\"15\" x2=\"60\" y2=\"92\" />\n    <polyline points=\"41,22 51,22 60,25 69,22 79,22\" />\n    <polyline points=\"36,67 46,67 60,75 74,67 84,67\" />\n    <polygon points=\"60,40 72,50 60,60 48,50\" />\n    <polygon points=\"22,45 32,38 88,38 98,45 88,52 32,52\" />\n    <line x1=\"27\" y1=\"45\" x2=\"93\" y2=\"45\" />\n    <line x1=\"45\" y1=\"41\" x2=\"45\" y2=\"49\" />\n    <line x1=\"60\" y1=\"41\" x2=\"60\" y2=\"49\" />\n    <line x1=\"75\" y1=\"41\" x2=\"75\" y2=\"49\" />\n    <path d=\"M 15 20 L 21 20 M 18 17 L 18 23\" />\n    <path d=\"M 100 65 L 106 65 M 103 62 L 103 68\" />\n    <circle cx=\"20\" cy=\"85\" r=\"2\" />\n    <circle cx=\"102\" cy=\"35\" r=\"2\" />\n  </g>\n</svg>",
+"a4-astrolabe": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\">\n    <title>Friendly Astrolabe Character</title>\n    <defs>\n        <mask id=\"sphere-mask\">\n            <rect width=\"120\" height=\"120\" fill=\"white\" />\n            <circle cx=\"60\" cy=\"60\" r=\"20\" fill=\"black\" />\n        </mask>\n    </defs>\n    <g stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n        <g mask=\"url(#sphere-mask)\">\n            <circle cx=\"60\" cy=\"60\" r=\"52\" />\n            <circle cx=\"60\" cy=\"60\" r=\"48\" stroke-dasharray=\"0 8.378\" />\n            <ellipse cx=\"60\" cy=\"60\" rx=\"52\" ry=\"24\" />\n            <ellipse cx=\"60\" cy=\"60\" rx=\"52\" ry=\"24\" transform=\"rotate(60 60 60)\" />\n            <ellipse cx=\"60\" cy=\"60\" rx=\"52\" ry=\"24\" transform=\"rotate(120 60 60)\" />\n        </g>\n        <circle cx=\"8\" cy=\"60\" r=\"2.5\" fill=\"currentColor\" stroke=\"none\" />\n        <circle cx=\"112\" cy=\"60\" r=\"2.5\" fill=\"currentColor\" stroke=\"none\" />\n        <circle cx=\"34\" cy=\"15\" r=\"2.5\" fill=\"currentColor\" stroke=\"none\" />\n        <circle cx=\"86\" cy=\"105\" r=\"2.5\" fill=\"currentColor\" stroke=\"none\" />\n        <circle cx=\"86\" cy=\"15\" r=\"2.5\" fill=\"currentColor\" stroke=\"none\" />\n        <circle cx=\"34\" cy=\"105\" r=\"2.5\" fill=\"currentColor\" stroke=\"none\" />\n        <circle cx=\"60\" cy=\"84\" r=\"2.5\" fill=\"currentColor\" stroke=\"none\" />\n        <circle cx=\"80.8\" cy=\"48\" r=\"2.5\" fill=\"currentColor\" stroke=\"none\" />\n        <circle cx=\"39.2\" cy=\"48\" r=\"2.5\" fill=\"currentColor\" stroke=\"none\" />\n        <circle cx=\"60\" cy=\"5\" r=\"3\" />\n        <path d=\"M 56 112 L 56 114 L 50 118 L 70 118 L 64 114 L 64 112 Z\" />\n        <circle cx=\"60\" cy=\"60\" r=\"20\" />\n        <path d=\"M 60 40 L 60 32\" />\n        <circle cx=\"60\" cy=\"30\" r=\"2\" fill=\"currentColor\" stroke=\"none\" />\n        <circle cx=\"60\" cy=\"52\" r=\"6\" />\n        <circle cx=\"60\" cy=\"52\" r=\"2.5\" fill=\"currentColor\" stroke=\"none\" />\n        <path d=\"M 54 62 Q 60 68 66 62\" />\n        <path d=\"M 48 44 Q 60 50 72 44\" />\n        <path d=\"M 48 76 Q 60 70 72 76\" />\n    </g>\n</svg>",
+"a5-planete": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\">\n  <title>Vulcan Mascot Planet</title>\n  <desc>A small dark planet with a subtle face made of craters, wearing a thin tilted orbital ring like a hat, with a crescent of light on its edge.</desc>\n  <defs>\n    <mask id=\"ring-back-mask\">\n      <rect width=\"120\" height=\"120\" fill=\"white\" />\n      <rect x=\"-20\" y=\"45\" width=\"160\" height=\"80\" fill=\"black\" transform=\"rotate(-15 60 45)\" />\n      <circle cx=\"60\" cy=\"60\" r=\"40\" fill=\"black\" />\n    </mask>\n    <mask id=\"ring-front-mask\">\n      <rect width=\"120\" height=\"120\" fill=\"black\" />\n      <rect x=\"-20\" y=\"45\" width=\"160\" height=\"80\" fill=\"white\" transform=\"rotate(-15 60 45)\" />\n    </mask>\n    <mask id=\"planet-mask\">\n      <rect width=\"120\" height=\"120\" fill=\"white\" />\n      <path d=\"M 60 20 A 40 40 0 0 1 60 100 A 28 40 0 0 0 60 20 Z\" fill=\"black\" transform=\"rotate(-15 60 60)\" />\n      <ellipse cx=\"60\" cy=\"45\" rx=\"55\" ry=\"12\" fill=\"none\" stroke=\"black\" stroke-width=\"10\" transform=\"rotate(-15 60 45)\" mask=\"url(#ring-front-mask)\" />\n      <path d=\"M 38 56 Q 41 53 44 56\" fill=\"none\" stroke=\"black\" stroke-width=\"2.5\" stroke-linecap=\"round\" />\n      <path d=\"M 52 54 Q 55 51 58 54\" fill=\"none\" stroke=\"black\" stroke-width=\"2.5\" stroke-linecap=\"round\" />\n      <path d=\"M 45 64 Q 48 67 51 64\" fill=\"none\" stroke=\"black\" stroke-width=\"2.5\" stroke-linecap=\"round\" />\n      <circle cx=\"32\" cy=\"42\" r=\"3\" fill=\"none\" stroke=\"black\" stroke-width=\"2.5\" />\n      <circle cx=\"36\" cy=\"78\" r=\"4\" fill=\"none\" stroke=\"black\" stroke-width=\"2.5\" />\n      <circle cx=\"62\" cy=\"82\" r=\"2\" fill=\"black\" />\n      <circle cx=\"26\" cy=\"62\" r=\"1.5\" fill=\"black\" />\n    </mask>\n  </defs>\n  <ellipse cx=\"60\" cy=\"45\" rx=\"55\" ry=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4\" transform=\"rotate(-15 60 45)\" mask=\"url(#ring-back-mask)\" />\n  <circle cx=\"60\" cy=\"60\" r=\"40\" fill=\"currentColor\" mask=\"url(#planet-mask)\" />\n  <ellipse cx=\"60\" cy=\"45\" rx=\"55\" ry=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4\" transform=\"rotate(-15 60 45)\" mask=\"url(#ring-front-mask)\" />\n</svg>",
+"a6-officier": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\">\n  <title>Bust of a space expedition officer with a headset and mission patch</title>\n  <defs>\n    <mask id=\"icon-cutouts\">\n      <rect width=\"120\" height=\"120\" fill=\"white\" />\n      <path d=\"M 84 48 C 80 54 72 50 60 42 C 48 50 40 54 36 48\" fill=\"none\" stroke=\"black\" stroke-width=\"3\" stroke-linecap=\"round\" />\n      <path d=\"M 40 55 C 40 70 48 80 60 80 C 72 80 80 70 80 55\" fill=\"none\" stroke=\"black\" stroke-width=\"3\" />\n      <path d=\"M 45 82 C 45 98 75 98 75 82\" fill=\"none\" stroke=\"black\" stroke-width=\"3.5\" stroke-linecap=\"round\" />\n      <circle cx=\"50\" cy=\"58\" r=\"2.5\" fill=\"black\" />\n      <circle cx=\"70\" cy=\"58\" r=\"2.5\" fill=\"black\" />\n      <path d=\"M 45 53 Q 49 51 53 52\" fill=\"none\" stroke=\"black\" stroke-width=\"2\" stroke-linecap=\"round\" />\n      <path d=\"M 75 53 Q 71 51 67 52\" fill=\"none\" stroke=\"black\" stroke-width=\"2\" stroke-linecap=\"round\" />\n      <path d=\"M 60 57 L 60 64 L 63 64\" fill=\"none\" stroke=\"black\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" />\n      <path d=\"M 55 70 C 58 72 62 72 65 69\" fill=\"none\" stroke=\"black\" stroke-width=\"2\" stroke-linecap=\"round\" />\n      <path d=\"M 81 56 C 83 56 83 60 81 60\" fill=\"none\" stroke=\"black\" stroke-width=\"1.5\" stroke-linecap=\"round\" />\n      <path d=\"M 35 46 C 35 16 48 10 60 10 C 72 10 85 16 85 46\" fill=\"none\" stroke=\"black\" stroke-width=\"7\" stroke-linecap=\"round\" />\n      <rect x=\"28\" y=\"40\" width=\"14\" height=\"28\" rx=\"6\" fill=\"black\" />\n      <path d=\"M 37 60 C 37 74 45 74 53 74\" fill=\"none\" stroke=\"black\" stroke-width=\"7\" stroke-linecap=\"round\" />\n      <circle cx=\"53\" cy=\"74\" r=\"5\" fill=\"black\" />\n      <line x1=\"60\" y1=\"90\" x2=\"60\" y2=\"120\" stroke=\"black\" stroke-width=\"2\" stroke-linecap=\"round\" />\n      <path d=\"M 60 105 L 35 120\" fill=\"none\" stroke=\"black\" stroke-width=\"2\" stroke-linecap=\"round\" />\n      <path d=\"M 60 105 L 85 120\" fill=\"none\" stroke=\"black\" stroke-width=\"2\" stroke-linecap=\"round\" />\n      <path d=\"M 38 82 C 33 95 33 105 23 120\" fill=\"none\" stroke=\"black\" stroke-width=\"2\" stroke-linecap=\"round\" />\n      <path d=\"M 82 82 C 87 95 87 105 97 120\" fill=\"none\" stroke=\"black\" stroke-width=\"2\" stroke-linecap=\"round\" />\n      <circle cx=\"82\" cy=\"102\" r=\"8\" fill=\"none\" stroke=\"black\" stroke-width=\"2\" />\n      <path d=\"M 82 97 L 83 101 L 87 102 L 83 103 L 82 107 L 81 103 L 77 102 L 81 101 Z\" fill=\"black\" />\n    </mask>\n  </defs>\n  <g mask=\"url(#icon-cutouts)\" fill=\"currentColor\">\n    <path d=\"M 40 30 L 40 55 C 40 70 48 80 60 80 C 72 80 80 70 80 55 L 80 30 Z\" />\n    <path d=\"M 36 48 C 36 18 48 12 60 12 C 72 12 84 18 84 48 C 80 54 72 50 60 42 C 48 50 40 54 36 48 Z\" />\n    <path d=\"M 80 53 C 85 53 85 63 80 63 Z\" />\n    <path d=\"M 48 75 L 72 75 L 72 90 C 60 95 60 95 48 90 Z\" />\n    <path d=\"M 15 120 C 15 95 30 82 60 82 C 90 82 105 95 105 120 Z\" />\n  </g>\n  <g fill=\"currentColor\">\n    <path d=\"M 35 46 C 35 16 48 10 60 10 C 72 10 85 16 85 46\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" />\n    <rect x=\"30\" y=\"42\" width=\"10\" height=\"24\" rx=\"4\" />\n    <path d=\"M 37 60 C 37 74 45 74 53 74\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" />\n    <circle cx=\"53\" cy=\"74\" r=\"2.5\" />\n  </g>\n</svg>"
+};
+
+/* ============================================================
+   LES TEXTES REELS, recopies de constants.ts (LEVEL_PEDAGOGY[1])
+   ============================================================ */
+const TEXTE_ORIGINE = {
+  txtTitre: "Coach contextuel",
+  txtQuestion: "\"L'Erreur de Signe (ou l'anomalie)\". Quel role ce concept joue-t-il dans la construction d'une theorie ?",
+  txtConsigne: "Choisissez d'abord le concept, puis cherchez la definition qui parle du meme role dans la construction d'une theorie."
+};
+
+/* ============================================================
+   LE SCHEMA DES REGLAGES
+   Regle de fabrication : un reglage, une dimension. Si deux options
+   peuvent etre vraies en meme temps, ce sont des cases cumulables et
+   pas des boutons exclusifs.
+   ============================================================ */
+const SCHEMA = [
+  {
+    groupe: "L'avatar",
+    ouvert: true,
+    reglages: [
+      { cle: 'avatar', type: 'choix', titre: 'Le personnage',
+        aide: "Six directions generees par le skill design. Toutes sont en currentColor, donc la teinte ci-dessous les repeint.",
+        options: [
+          { v: 'a1-casque',     t: 'Casque' },
+          { v: 'a2-sonde',      t: 'Sonde' },
+          { v: 'a3-hologramme', t: 'Hologramme' },
+          { v: 'a4-astrolabe',  t: 'Astrolabe' },
+          { v: 'a5-planete',    t: 'Planete' },
+          { v: 'a6-officier',   t: 'Officier' }
+        ] },
+      { cle: 'avatarTaille', type: 'curseur', titre: 'Diametre de la pastille', min: 44, max: 92, pas: 2, unite: 'px',
+        aide: "En dessous de 44 px la cible devient trop petite pour un doigt." },
+      { cle: 'avatarTeinte', type: 'choix', titre: 'La teinte du dessin',
+        options: [
+          { v: '#38bdf8', t: 'Cyan du jeu', ligne: true },
+          { v: '#fbbf24', t: 'Or du jeu',   ligne: true },
+          { v: '#f3ead9', t: 'Creme' },
+          { v: '#4ade80', t: 'Vert' },
+          { v: '#c4b5fd', t: 'Violet' }
+        ] },
+      { cle: 'avatarSocle', type: 'choix', titre: 'Le disque derriere le dessin',
+        aide: "Dimension separee de la teinte : un dessin cyan peut poser sur un socle plein comme sur rien du tout.",
+        options: [
+          { v: 'verre', t: 'Verre depoli' },
+          { v: 'plein', t: 'Plein sombre' },
+          { v: 'halo',  t: 'Halo degrade' },
+          { v: 'aucun', t: 'Aucun socle' }
+        ] }
+    ]
+  },
+  {
+    groupe: "L'apparition",
+    ouvert: true,
+    reglages: [
+      { cle: 'entree', type: 'choix', titre: "L'animation d'arrivee",
+        aide: "Se rejoue avec le bouton en haut de l'aperçu.",
+        options: [
+          { v: 'atterrissage',    t: 'Atterrissage' },
+          { v: 'materialisation', t: 'Materialisation' },
+          { v: 'orbite',          t: 'Entree en orbite' },
+          { v: 'depliage',        t: 'Depliage' },
+          { v: 'signal',          t: 'Signal qui accroche' },
+          { v: 'aucune',          t: 'Aucune' }
+        ] },
+      { cle: 'entreeDelai', type: 'curseur', titre: "Delai avant l'arrivee", min: 0, max: 2500, pas: 100, unite: 'ms',
+        aide: "Temps entre l'affichage de l'etape et l'apparition du coach." }
+    ]
+  },
+  {
+    groupe: "L'animation permanente",
+    ouvert: true,
+    cumul: true,
+    reglages: [
+      { cle: 'idleFlottement',  type: 'case', titre: 'Flottement', aide: "Le coach monte et descend lentement." },
+      { cle: 'idleHalo',        type: 'case', titre: 'Halo qui respire', aide: "Une aura qui gonfle et se resorbe." },
+      { cle: 'idleAnneau',      type: 'case', titre: 'Anneau en orbite', aide: "Un cercle pointille qui tourne autour." },
+      { cle: 'idleScan',        type: 'case', titre: 'Balayage de visiere', aide: "Une bande de lumiere traverse le dessin de haut en bas." },
+      { cle: 'idleEtincelles',  type: 'case', titre: 'Etincelles', aide: "Quatre points qui derivent vers le haut." },
+      { cle: 'idleRespiration', type: 'case', titre: 'Respiration', aide: "Le dessin grossit et retrecit de six pour cent." }
+    ]
+  },
+  {
+    groupe: "Le signal de message",
+    reglages: [
+      { cle: 'badge', type: 'choix', titre: 'La pastille de non-lu',
+        aide: "Elle disparait des que la bulle s'ouvre.",
+        options: [
+          { v: 'pulse',    t: 'Point qui bat' },
+          { v: 'point',    t: 'Point fixe' },
+          { v: 'compteur', t: 'Compteur 1' },
+          { v: 'aucun',    t: 'Aucune' }
+        ] },
+      { cle: 'badgeTeinte', type: 'choix', titre: 'La couleur de la pastille',
+        options: [
+          { v: '#fbbf24', t: 'Or' },
+          { v: '#38bdf8', t: 'Cyan' },
+          { v: '#f87171', t: 'Rouge' }
+        ] }
+    ]
+  },
+  {
+    groupe: "La bulle ouverte",
+    reglages: [
+      { cle: 'bulleStyle', type: 'choix', titre: "L'habillage",
+        options: [
+          { v: 'parchemin', t: 'Parchemin creme', ligne: true },
+          { v: 'verre',     t: 'Verre sombre' },
+          { v: 'terminal',  t: 'Terminal de mission' },
+          { v: 'carte',     t: 'Carte de mission' }
+        ],
+        aide: "Le parchemin creme est ce qui est en ligne aujourd'hui, dans l'encart de la colonne." },
+      { cle: 'bulleLargeur', type: 'curseur', titre: 'Largeur de la bulle', min: 240, max: 420, pas: 10, unite: 'px' },
+      { cle: 'ouverture', type: 'choix', titre: "L'animation d'ouverture",
+        options: [
+          { v: 'depliage',   t: "Depliage depuis l'avatar" },
+          { v: 'glissement', t: 'Glissement vers le haut' },
+          { v: 'fondu',      t: 'Fondu' },
+          { v: 'frappe',     t: 'Frappe ligne par ligne' }
+        ] },
+      { cle: 'bulleQueue',  type: 'case', titre: 'Pointe vers l\'avatar', aide: "Un petit triangle qui rattache la bulle a la pastille." },
+      { cle: 'bulleTitre',  type: 'case', titre: 'Bandeau "Coach contextuel"', aide: "Le surtitre en tete de bulle. Present aujourd'hui dans l'encart." },
+      { cle: 'bulleSource', type: 'case', titre: 'Repere critique en pied', aide: "La ligne de source. Affichee aujourd'hui, retiree par defaut ici, puisque vous avez choisi question plus consigne." }
+    ]
+  },
+  {
+    groupe: "Le comportement",
+    reglages: [
+      { cle: 'autoRepli', type: 'curseur', titre: "Temps avant le repli automatique", min: 3, max: 20, pas: 1, unite: 's',
+        aide: "La bulle s'ouvre seule a l'arrivee sur l'etape, puis se replie apres ce delai. Un clic pendant ce temps annule le repli." },
+      { cle: 'rappelSelection', type: 'case', titre: 'Rouvrir quand on choisit un concept',
+        aide: "La question du coach change quand une carte est selectionnee. Cette case fait rouvrir la bulle a ce moment la." },
+      { cle: 'encartOrigine', type: 'choix', titre: "L'encart d'origine dans la colonne",
+        aide: "Votre reponse etait : supprime, la bulle le remplace. Les deux autres options sont la pour comparer.",
+        options: [
+          { v: 'aucun',  t: 'Supprime' },
+          { v: 'ligne',  t: 'Reduit a la question' },
+          { v: 'entier', t: 'Garde en entier', ligne: true }
+        ] },
+      { cle: 'cote', type: 'choix', titre: 'Le coin',
+        options: [ { v: 'droite', t: 'Bas droite' }, { v: 'gauche', t: 'Bas gauche' } ] },
+      { cle: 'marge', type: 'curseur', titre: 'Distance au bord', min: 10, max: 48, pas: 2, unite: 'px' }
+    ]
+  },
+  {
+    groupe: "Les textes",
+    reglages: [
+      { cle: 'txtTitre',    type: 'champ', titre: 'Le surtitre', lignes: 1 },
+      { cle: 'txtQuestion', type: 'champ', titre: 'La question', lignes: 3,
+        aide: "Le nom du concept selectionne est repris entre guillemets devant la question, comme dans le code." },
+      { cle: 'txtConsigne', type: 'champ', titre: 'La consigne', lignes: 3 }
+    ]
+  }
+];
+
+/* ============================================================
+   L'ETAT
+   ============================================================ */
+const DEPART = {
+  avatar: 'a1-casque',
+  avatarTaille: 60,
+  avatarTeinte: '#38bdf8',
+  avatarSocle: 'verre',
+  entree: 'atterrissage',
+  entreeDelai: 600,
+  idleFlottement: true,
+  idleHalo: true,
+  idleAnneau: false,
+  idleScan: false,
+  idleEtincelles: false,
+  idleRespiration: false,
+  badge: 'pulse',
+  badgeTeinte: '#fbbf24',
+  bulleStyle: 'parchemin',
+  bulleLargeur: 320,
+  ouverture: 'depliage',
+  bulleQueue: true,
+  bulleTitre: true,
+  bulleSource: false,
+  autoRepli: 8,
+  rappelSelection: true,
+  encartOrigine: 'aucun',
+  cote: 'droite',
+  marge: 24,
+  ...TEXTE_ORIGINE
+};
+
+let etat = { ...DEPART };
+let minuterieRepli = null;
+let minuterieEntree = null;
+
+/* ============================================================
+   RENDU DU RAIL
+   ============================================================ */
+const zoneGroupes = document.getElementById('groupes');
+
+function construireRail() {
+  zoneGroupes.innerHTML = '';
+  SCHEMA.forEach((g, ig) => {
+    const det = document.createElement('details');
+    det.className = 'groupe';
+    if (g.ouvert) det.open = true;
+
+    const sum = document.createElement('summary');
+    sum.innerHTML = `<span>${g.groupe}</span><span class="pastille-groupe" data-groupe="${ig}"></span>`;
+    det.appendChild(sum);
+
+    const corps = document.createElement('div');
+    corps.className = 'groupe-corps';
+
+    if (g.cumul) {
+      const bloc = document.createElement('div');
+      bloc.className = 'reglage';
+      bloc.innerHTML = `<div class="reglage-tete">
+          <span class="reglage-titre">Effets a combiner</span>
+          <span class="etiquette-cumul">cumul</span>
+        </div>
+        <div class="reglage-aide">Cochez-en autant que vous voulez, ils s'additionnent sur le meme coach.</div>`;
+      const cases = document.createElement('div');
+      cases.className = 'cases';
+      g.reglages.forEach(r => cases.appendChild(faireCase(r)));
+      bloc.appendChild(cases);
+      corps.appendChild(bloc);
+    } else {
+      g.reglages.forEach(r => corps.appendChild(faireReglage(r)));
+    }
+
+    det.appendChild(corps);
+    zoneGroupes.appendChild(det);
+  });
+}
+
+function faireCase(r) {
+  const lab = document.createElement('label');
+  lab.className = 'case';
+  lab.innerHTML = `<input type="checkbox" data-cle="${r.cle}">
+    <span class="case-texte"><b data-titre="${r.cle}">${r.titre}</b><span>${r.aide || ''}</span></span>`;
+  lab.querySelector('input').addEventListener('change', e => poser(r.cle, e.target.checked));
+  return lab;
+}
+
+function faireReglage(r) {
+  const bloc = document.createElement('div');
+  bloc.className = 'reglage';
+
+  const tete = document.createElement('div');
+  tete.className = 'reglage-tete';
+  tete.innerHTML = `<span class="reglage-titre" data-titre="${r.cle}">${r.titre}</span>`;
+  if (r.type === 'curseur') {
+    tete.innerHTML += `<span class="reglage-valeur" data-valeur="${r.cle}"></span>`;
+  }
+  bloc.appendChild(tete);
+
+  if (r.aide) {
+    const aide = document.createElement('div');
+    aide.className = 'reglage-aide';
+    aide.textContent = r.aide;
+    bloc.appendChild(aide);
+  }
+
+  if (r.type === 'choix') {
+    const zone = document.createElement('div');
+    zone.className = 'choix';
+    r.options.forEach(o => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.cle = r.cle;
+      b.dataset.v = o.v;
+      b.innerHTML = o.t + (o.ligne ? '<span class="marque-ligne" title="Valeur en ligne aujourd\'hui"></span>' : '');
+      b.addEventListener('click', () => poser(r.cle, o.v));
+      zone.appendChild(b);
+    });
+    bloc.appendChild(zone);
+  }
+
+  if (r.type === 'case') {
+    bloc.appendChild(faireCase(r));
+  }
+
+  if (r.type === 'curseur') {
+    const ligne = document.createElement('div');
+    ligne.className = 'curseur-ligne';
+    const inp = document.createElement('input');
+    inp.type = 'range';
+    inp.min = r.min; inp.max = r.max; inp.step = r.pas;
+    inp.dataset.cle = r.cle;
+    inp.addEventListener('input', e => poser(r.cle, Number(e.target.value)));
+    ligne.appendChild(inp);
+    bloc.appendChild(ligne);
+  }
+
+  if (r.type === 'champ') {
+    const champ = document.createElement('div');
+    champ.className = 'champ';
+    const ta = document.createElement('textarea');
+    ta.rows = r.lignes || 2;
+    ta.dataset.cle = r.cle;
+    ta.spellcheck = false;
+    ta.addEventListener('input', e => poser(r.cle, e.target.value));
+    champ.appendChild(ta);
+    const pied = document.createElement('div');
+    pied.className = 'champ-pied';
+    const btn = document.createElement('button');
+    btn.className = 'lien-nu';
+    btn.type = 'button';
+    btn.textContent = 'Revenir au texte du code';
+    btn.addEventListener('click', () => poser(r.cle, DEPART[r.cle]));
+    pied.appendChild(btn);
+    champ.appendChild(pied);
+    bloc.appendChild(champ);
+  }
+
+  return bloc;
+}
+
+/* ============================================================
+   POSER UNE VALEUR
+   ============================================================ */
+/* Trois reactions possibles, et pas une de plus. Faire rejouer l'apparition a
+   chaque cran d'un curseur ferait disparaitre le coach pendant qu'on le regle,
+   ce qui rend le curseur injugeable. */
+const REJOUE_ENTREE  = ['entree', 'entreeDelai'];
+const REJOUE_OUVERTURE = ['ouverture'];
+const GARDE_OUVERT   = ['bulleStyle','bulleQueue','bulleTitre','bulleSource','bulleLargeur',
+                        'txtTitre','txtQuestion','txtConsigne','cote'];
+
+function poser(cle, valeur) {
+  etat[cle] = valeur;
+  peindre();
+  if (REJOUE_ENTREE.includes(cle))          rejouerEntree();
+  else if (REJOUE_OUVERTURE.includes(cle))  ouvrirBulle(true);
+  else if (cle === 'autoRepli')             ouvrirBulle();
+  else if (GARDE_OUVERT.includes(cle))      assurerOuvert();
+}
+
+/* ============================================================
+   PEINDRE : etat -> aperçu + rail + recette
+   ============================================================ */
+const coach   = document.getElementById('coach');
+const bulle   = document.getElementById('bulle');
+const dessin  = document.getElementById('dessin');
+const encart  = document.getElementById('encart-origine');
+
+function peindre() {
+  /* --- l'aperçu --- */
+  coach.style.setProperty('--taille', etat.avatarTaille + 'px');
+  coach.style.setProperty('--marge', etat.marge + 'px');
+  coach.style.setProperty('--teinte', etat.avatarTeinte);
+  coach.style.setProperty('--badge', etat.badgeTeinte);
+  coach.dataset.socle       = etat.avatarSocle;
+  coach.dataset.entree      = etat.entree;
+  coach.dataset.flottement  = etat.idleFlottement ? 'oui' : 'non';
+  coach.dataset.halo        = etat.idleHalo ? 'oui' : 'non';
+  coach.dataset.anneau      = etat.idleAnneau ? 'oui' : 'non';
+  coach.dataset.scan        = etat.idleScan ? 'oui' : 'non';
+  coach.dataset.etincelles  = etat.idleEtincelles ? 'oui' : 'non';
+  coach.dataset.respiration = etat.idleRespiration ? 'oui' : 'non';
+  coach.dataset.badge       = etat.badge;
+  coach.dataset.bulle       = etat.bulleStyle;
+  coach.dataset.ouverture   = etat.ouverture;
+  coach.dataset.queue       = etat.bulleQueue ? 'oui' : 'non';
+  coach.dataset.titre       = etat.bulleTitre ? 'oui' : 'non';
+  coach.dataset.source      = etat.bulleSource ? 'oui' : 'non';
+  coach.dataset.cote        = etat.cote;
+
+  bulle.style.width = etat.bulleLargeur + 'px';
+  if (dessin.dataset.rendu !== etat.avatar) {
+    dessin.innerHTML = AVATARS[etat.avatar] || '';
+    dessin.dataset.rendu = etat.avatar;
+  }
+
+  document.getElementById('bulle-titre').textContent    = etat.txtTitre;
+  document.getElementById('bulle-question').textContent = etat.txtQuestion;
+  document.getElementById('bulle-consigne').textContent = etat.txtConsigne;
+  document.getElementById('origine-question').textContent = etat.txtQuestion;
+  document.getElementById('origine-consigne').textContent = etat.txtConsigne;
+  encart.dataset.forme = etat.encartOrigine === 'entier' ? 'entier'
+                       : etat.encartOrigine === 'ligne' ? 'ligne' : 'aucun';
+
+  /* --- le rail --- */
+  document.querySelectorAll('.choix button').forEach(b => {
+    b.setAttribute('aria-pressed', String(etat[b.dataset.cle] === b.dataset.v));
+  });
+  document.querySelectorAll('input[type="checkbox"][data-cle]').forEach(i => {
+    i.checked = !!etat[i.dataset.cle];
+  });
+  document.querySelectorAll('input[type="range"][data-cle]').forEach(i => {
+    i.value = etat[i.dataset.cle];
+  });
+  document.querySelectorAll('textarea[data-cle]').forEach(t => {
+    if (document.activeElement !== t) t.value = etat[t.dataset.cle];
+  });
+  document.querySelectorAll('[data-valeur]').forEach(s => {
+    const r = trouver(s.dataset.valeur);
+    s.textContent = etat[s.dataset.valeur] + (r && r.unite ? ' ' + r.unite : '');
+  });
+  document.querySelectorAll('[data-titre]').forEach(t => {
+    t.dataset.deplace = (etat[t.dataset.titre] !== DEPART[t.dataset.titre]) ? 'oui' : 'non';
+  });
+
+  /* --- compteurs et recette --- */
+  const bouges = Object.keys(DEPART).filter(k => etat[k] !== DEPART[k]);
+  const c = document.getElementById('compteur');
+  c.textContent = bouges.length + (bouges.length > 1 ? ' reglages deplaces' : ' reglage deplace');
+  c.dataset.actif = bouges.length ? 'oui' : 'non';
+
+  SCHEMA.forEach((g, ig) => {
+    const n = g.reglages.filter(r => etat[r.cle] !== DEPART[r.cle]).length;
+    const p = document.querySelector(`[data-groupe="${ig}"]`);
+    if (p) p.textContent = n ? n + ' deplace' + (n > 1 ? 's' : '') : '';
+  });
+
+  ecrireRecette(bouges);
+}
+
+function trouver(cle) {
+  for (const g of SCHEMA) for (const r of g.reglages) if (r.cle === cle) return r;
+  return null;
+}
+
+function nomLisible(cle, valeur) {
+  const r = trouver(cle);
+  if (!r) return String(valeur);
+  if (r.type === 'case') return valeur ? 'oui' : 'non';
+  if (r.type === 'choix') {
+    const o = r.options.find(o => o.v === valeur);
+    return o ? o.t : String(valeur);
+  }
+  if (r.type === 'curseur') return valeur + (r.unite || '');
+  return '"' + valeur + '"';
+}
+
+function ecrireRecette(bouges) {
+  const zone = document.getElementById('recette-liste');
+  if (!bouges.length) {
+    zone.innerHTML = '<span class="rien">Rien de deplace. Le coach affiche l\'etat de depart, celui de vos quatre reponses.</span>';
+  } else {
+    const lignes = bouges.map(k => {
+      const r = trouver(k);
+      const titre = r ? r.titre : k;
+      return `<li><b>${titre}</b> : ${nomLisible(k, DEPART[k])} devient ${nomLisible(k, etat[k])}</li>`;
+    });
+    zone.innerHTML = '<ul>' + lignes.join('') + '</ul>';
+  }
+  const compacte = 'coach:v1|' + bouges.map(k => k + '=' + encodeURIComponent(etat[k])).join('|');
+  const ta = document.getElementById('recette-compacte');
+  if (document.activeElement !== ta) ta.value = bouges.length ? compacte : 'coach:v1|rien';
+}
+
+/* ============================================================
+   COMPORTEMENT DU COACH
+   ============================================================ */
+function ouvrirBulle(sansMinuterie) {
+  coach.classList.remove('est-ouvert');
+  void coach.offsetWidth;   /* force le rejeu de l'animation d'ouverture */
+  coach.classList.add('est-ouvert');
+  clearTimeout(minuterieRepli);
+  if (!sansMinuterie) {
+    minuterieRepli = setTimeout(() => coach.classList.remove('est-ouvert'), etat.autoRepli * 1000);
+  }
+}
+
+/* Ouvre si c'est ferme, mais ne relance pas l'animation si c'est deja ouvert.
+   Sinon la bulle clignote a chaque cran du curseur de largeur. */
+function assurerOuvert() {
+  if (coach.classList.contains('est-ouvert')) { clearTimeout(minuterieRepli); return; }
+  ouvrirBulle(true);
+}
+
+function rejouerEntree() {
+  clearTimeout(minuterieEntree);
+  clearTimeout(minuterieRepli);
+  coach.classList.remove('est-ouvert', 'entre');
+  coach.style.visibility = 'hidden';
+  minuterieEntree = setTimeout(() => {
+    coach.style.visibility = 'visible';
+    if (etat.entree !== 'aucune') {
+      coach.classList.add('entre');
+    }
+    minuterieRepli = setTimeout(() => {
+      ouvrirBulle();
+    }, etat.entree === 'aucune' ? 120 : 900);
+  }, etat.entreeDelai);
+}
+
+/* L'animation d'apparition et le flottement visent la meme pastille. La regle
+   d'apparition est plus specifique, donc tant que la classe reste posee elle
+   ecrase le flottement et le coach reste fige. On la retire des qu'elle a fini. */
+document.getElementById('pastille').addEventListener('animationend', e => {
+  if (e.target === e.currentTarget) coach.classList.remove('entre');
+});
+
+document.getElementById('pastille').addEventListener('click', () => {
+  clearTimeout(minuterieRepli);
+  coach.classList.toggle('est-ouvert');
+});
+document.getElementById('btn-fermer').addEventListener('click', e => {
+  e.stopPropagation();
+  clearTimeout(minuterieRepli);
+  coach.classList.remove('est-ouvert');
+});
+document.getElementById('btn-rejouer').addEventListener('click', rejouerEntree);
+
+/* le rappel quand on choisit un concept */
+document.querySelectorAll('.carte.terme').forEach(carte => {
+  carte.addEventListener('click', () => {
+    document.querySelectorAll('.carte.terme').forEach(c => c.classList.remove('choisie'));
+    carte.classList.add('choisie');
+    const base = etat.txtQuestion.replace(/^"[^"]*"\.\s*/, '');
+    etat.txtQuestion = '"' + carte.textContent.trim() + '". ' + base;
+    peindre();
+    if (etat.rappelSelection) ouvrirBulle();
+  });
+});
+
+/* ============================================================
+   LARGEURS D'APERCU
+   ============================================================ */
+document.getElementById('largeurs').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  document.getElementById('cadre').dataset.largeur = b.dataset.l;
+  document.querySelectorAll('#largeurs button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+});
+
+/* ============================================================
+   RECETTE : copier et recoller
+   ============================================================ */
+document.getElementById('btn-copier').addEventListener('click', async () => {
+  const zone = document.getElementById('recette-liste').innerText;
+  const compacte = document.getElementById('recette-compacte').value;
+  const bloc = "Recette du coach flottant\n\n" + zone + "\n\n" + compacte;
+  try {
+    await navigator.clipboard.writeText(bloc);
+    const b = document.getElementById('btn-copier');
+    b.textContent = 'Copie';
+    setTimeout(() => b.textContent = 'Copier la recette', 1400);
+  } catch (err) {
+    document.getElementById('recette-compacte').select();
+  }
+});
+
+document.getElementById('btn-recoller').addEventListener('click', () => {
+  const brut = document.getElementById('recette-compacte').value.trim();
+  if (!brut.startsWith('coach:v1|')) { alert("Cette recette n'est pas au format coach:v1."); return; }
+  etat = { ...DEPART };
+  brut.slice('coach:v1|'.length).split('|').forEach(par => {
+    if (!par || par === 'rien') return;
+    const i = par.indexOf('=');
+    if (i < 0) return;
+    const cle = par.slice(0, i);
+    let v = decodeURIComponent(par.slice(i + 1));
+    if (!(cle in DEPART)) return;
+    if (typeof DEPART[cle] === 'boolean') v = (v === 'true');
+    else if (typeof DEPART[cle] === 'number') v = Number(v);
+    etat[cle] = v;
+  });
+  dessin.dataset.rendu = '';
+  peindre();
+  rejouerEntree();
+});
+
+document.getElementById('btn-reset').addEventListener('click', () => {
+  etat = { ...DEPART };
+  dessin.dataset.rendu = '';
+  peindre();
+  rejouerEntree();
+});
+
+/* ============================================================
+   DECOR : les etoiles du fond
+   ============================================================ */
+(function semerEtoiles() {
+  const zone = document.getElementById('etoiles');
+  const positions = [
+    [6,18,2],[14,62,1.5],[23,9,1],[31,77,2],[38,34,1.5],[46,88,1],
+    [52,22,2],[59,54,1],[66,12,1.5],[73,69,2],[81,38,1],[88,82,1.5],
+    [93,26,2],[19,44,1],[42,66,1.5],[70,92,1]
+  ];
+  positions.forEach(([x, y, t], i) => {
+    const e = document.createElement('i');
+    e.style.left = x + '%';
+    e.style.top = y + '%';
+    e.style.width = t + 'px';
+    e.style.height = t + 'px';
+    e.style.animationDelay = (i * 0.37) + 's';
+    zone.appendChild(e);
+  });
+})();
+
+/* ============================================================
+   DEMARRAGE
+   ============================================================ */
+construireRail();
+peindre();
+rejouerEntree();
+</script>
+</body>
+</html>

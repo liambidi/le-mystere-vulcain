@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Le Mystere Vulcain - prototype de guidage</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #050b14;
+      --space-900: #0f172a;
+      --space-800: #1e293b;
+      --space-700: #334155;
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+      --green: #4ade80;
+      --red: #fb7185;
+      --purple: #a78bfa;
+      --text: #f8fafc;
+      --muted: #b6c4d4;
+      --dim: #8291a5;
+      --line: rgba(255, 255, 255, .12);
+      --panel: rgba(15, 23, 42, .86);
+      --shadow: 0 24px 78px rgba(0, 0, 0, .38);
+      font-family: Candara, "Aptos", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        linear-gradient(125deg, rgba(56, 189, 248, .14), transparent 24rem),
+        linear-gradient(235deg, rgba(251, 191, 36, .11), transparent 28rem),
+        #050b14;
+      overflow-x: hidden;
+    }
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+    ::selection { background: var(--gold); color: #06101c; }
+
+    .app {
+      width: min(1540px, calc(100vw - 28px));
+      margin: 0 auto;
+      padding: 22px 0 44px;
+    }
+
+    .artifact-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .artifact-title h1 {
+      margin: 0;
+      font-size: clamp(1.15rem, 2.1vw, 1.9rem);
+      line-height: 1.08;
+    }
+    .artifact-title p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      max-width: 80ch;
+      line-height: 1.45;
+    }
+    .actions { display: flex; gap: 9px; flex-wrap: wrap; justify-content: flex-end; }
+    .btn {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.065);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 13px;
+      font-weight: 800;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .btn:hover { transform: translateY(-1px); background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.25); }
+    .btn.primary { background: #fff; color: #071019; border-color: transparent; }
+    .btn.gold { background: rgba(251,191,36,.16); color: #ffe39a; border-color: rgba(251,191,36,.36); }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 390px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .chooser {
+      position: sticky;
+      top: 14px;
+      max-height: calc(100vh - 28px);
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(9, 17, 28, .92);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+    .chooser::-webkit-scrollbar, textarea::-webkit-scrollbar { width: 10px; }
+    .chooser::-webkit-scrollbar-track, textarea::-webkit-scrollbar-track { background: rgba(255,255,255,.04); border-radius: 999px; }
+    .chooser::-webkit-scrollbar-thumb, textarea::-webkit-scrollbar-thumb { background: rgba(148,163,184,.42); border: 2px solid rgba(9,17,28,.92); border-radius: 999px; }
+    .chooser-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+    .chooser h2, .result h2 {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+    .chooser p { color: var(--muted); line-height: 1.42; margin: 7px 0 0; }
+    .count {
+      color: #071019;
+      background: var(--gold);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .presets, .filters { display: grid; gap: 8px; }
+    .presets { grid-template-columns: 1fr 1fr; margin: 13px 0; }
+    .preset, .filter {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.055);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px;
+      text-align: left;
+      font-weight: 800;
+    }
+    .preset:hover, .filter:hover, .filter.active { border-color: rgba(56,189,248,.5); background: rgba(56,189,248,.12); }
+    .filters { grid-template-columns: repeat(3, 1fr); margin-bottom: 13px; }
+    .filter { text-align: center; color: var(--muted); font-size: .82rem; }
+    .filter.active { color: #dff7ff; }
+
+    .option-list { display: grid; gap: 9px; }
+    .option {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.045);
+      border-radius: 14px;
+    }
+    .option:hover { background: rgba(255,255,255,.07); border-color: rgba(56,189,248,.38); }
+    .option input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); }
+    .option strong { display: block; font-size: .96rem; line-height: 1.22; }
+    .option small { display: block; color: var(--muted); line-height: 1.38; margin-top: 5px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .tag {
+      border: 1px solid rgba(255,255,255,.09);
+      background: rgba(255,255,255,.07);
+      color: #d7e6f5;
+      border-radius: 999px;
+      padding: 3px 7px;
+      font-size: .7rem;
+      font-weight: 850;
+    }
+
+    .stage {
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+    }
+    .view-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(9,17,28,.78);
+    }
+    .view-tabs button {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 9px 12px;
+      font-weight: 850;
+    }
+    .view-tabs button.active { background: rgba(56,189,248,.16); color: #ecfbff; border-color: rgba(56,189,248,.32); }
+
+    .site {
+      position: relative;
+      min-height: 780px;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 22px;
+      overflow: hidden;
+      background:
+        conic-gradient(from 100deg at 10% 4%, rgba(76,29,149,.32), transparent 22%, rgba(56,189,248,.12), transparent 56%),
+        linear-gradient(180deg, #050b14 0%, #0f172a 58%, #070d16 100%);
+      box-shadow: var(--shadow);
+    }
+    .site-inner { position: relative; z-index: 1; padding: 17px; }
+    .real-header {
+      display: grid;
+      grid-template-columns: 170px 1fr 170px;
+      align-items: start;
+      gap: 12px;
+    }
+    .icon-row { display: flex; gap: 8px; }
+    .icon {
+      width: 38px; height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(30,41,59,.65);
+      display: grid; place-items: center;
+      color: var(--accent);
+      font-weight: 900;
+    }
+    .site-title { text-align: center; }
+    .site-title h2 {
+      margin: 0;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      font-size: clamp(1.15rem, 2vw, 1.95rem);
+    }
+    .level-nav {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      padding: 7px;
+      border-radius: 17px;
+      background: rgba(15,23,42,.72);
+      border: 1px solid rgba(255,255,255,.06);
+    }
+    .level-nav span {
+      border-radius: 13px;
+      padding: 9px 11px;
+      color: #9ca8b7;
+      font-weight: 850;
+      font-size: .82rem;
+      white-space: nowrap;
+    }
+    .level-nav .current { background: rgba(51,65,85,.85); color: #fff; border: 1px solid var(--line); }
+    .site-screen { display: none; padding: 28px 8px 90px; }
+    .site-screen.active { display: block; }
+
+    .intro-screen {
+      width: min(1080px, 100%);
+      margin: 0 auto;
+      display: grid;
+      gap: 34px;
+    }
+    .hero-real { text-align: center; padding-top: 16px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(251,191,36,.32);
+      background: rgba(30,41,59,.58);
+      border-radius: 999px;
+      color: var(--gold);
+      padding: 8px 13px;
+      font-size: .77rem;
+      font-weight: 950;
+      text-transform: uppercase;
+      letter-spacing: .14em;
+    }
+    .hero-real h3 {
+      margin: 22px auto 0;
+      font-size: clamp(3rem, 7.5vw, 6.9rem);
+      line-height: .92;
+      max-width: 900px;
+    }
+    .hero-real p {
+      margin: 20px auto 0;
+      color: #c8ddf3;
+      font-size: clamp(1.05rem, 1.8vw, 1.45rem);
+      line-height: 1.5;
+      max-width: 76ch;
+    }
+    .start {
+      display: inline-flex;
+      margin-top: 27px;
+      align-items: center;
+      gap: 12px;
+      background: #fff;
+      color: #0f172a;
+      border-radius: 999px;
+      padding: 16px 28px;
+      font-weight: 950;
+      border: 0;
+    }
+
+    .work-anchor {
+      display: none;
+      margin: 18px auto 0;
+      max-width: 900px;
+      border: 1px solid rgba(56,189,248,.34);
+      border-radius: 16px;
+      background: rgba(56,189,248,.1);
+      padding: 15px;
+      text-align: left;
+    }
+    .work-anchor strong, .overlay strong { color: #e7f9ff; }
+    .work-anchor p, .overlay p { color: #c6d7e8; line-height: 1.47; margin: 6px 0 0; }
+
+    .path-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .path-card, .method-block, .match-card, .level-card, .modal-card {
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(30,41,59,.42);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .path-card strong { display: block; font-size: 1.04rem; margin-bottom: 8px; }
+    .path-card p, .method-block p, .match-card p, .level-card p, .modal-card p { color: var(--muted); line-height: 1.44; margin: 0; }
+    .method {
+      border: 1px solid rgba(255,255,255,.1);
+      background: rgba(15,23,42,.65);
+      border-radius: 20px;
+      padding: 20px;
+    }
+    .method h4 { margin: 0 0 10px; font-size: 1.45rem; }
+    .method-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+
+    .overlay { display: none; }
+    .site[data-on~="these"] .these,
+    .site[data-on~="oeuvre"] .oeuvre,
+    .site[data-on~="mode-emploi"] .mode-emploi,
+    .site[data-on~="contrat"] .contrat,
+    .site[data-on~="carte"] .carte,
+    .site[data-on~="frise"] .frise,
+    .site[data-on~="coach"] .coach,
+    .site[data-on~="indices"] .indices,
+    .site[data-on~="glossaire"] .glossaire,
+    .site[data-on~="metacognition"] .metacognition,
+    .site[data-on~="debrief"] .debrief,
+    .site[data-on~="comparaison"] .comparaison,
+    .site[data-on~="carnet"] .carnet,
+    .site[data-on~="sources"] .sources,
+    .site[data-on~="progression"] .progression,
+    .site[data-on~="enseignant"] .enseignant,
+    .site[data-on~="access"] .access,
+    .site[data-on~="erreurs"] .erreurs,
+    .site[data-on~="restitution"] .restitution,
+    .site[data-on~="finale"] .finale { display: block; }
+
+    .thesis-band {
+      display: none;
+      border: 1px solid rgba(251,191,36,.36);
+      background: rgba(251,191,36,.12);
+      border-radius: 17px;
+      padding: 16px;
+      margin: 18px auto 0;
+      max-width: 920px;
+      text-align: left;
+    }
+    .oeuvre-panel {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      max-width: 980px;
+      margin: 18px auto 0;
+    }
+    .oeuvre-card {
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 15px;
+      background: rgba(255,255,255,.055);
+      padding: 15px;
+      text-align: left;
+    }
+    .oeuvre-card b { color: #fff; }
+    .oeuvre-card p { font-size: .96rem; }
+    .site[data-on~="these"] .thesis-band { display: block; }
+    .site[data-on~="oeuvre"] .oeuvre-panel { display: grid; }
+
+    .level-layout {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+    }
+    .instruction {
+      border: 1px solid rgba(51,65,85,.9);
+      border-radius: 18px;
+      background: rgba(30,41,59,.72);
+      padding: 15px;
+      margin-bottom: 16px;
+    }
+    .instruction h4 { margin: 0; color: var(--accent); font-size: 1.1rem; }
+    .instruction p { color: #d5dfeb; margin: 6px 0 0; line-height: 1.45; }
+    .contract-box, .map-box, .frise-box, .coach-box, .glossaire-box, .meta-box, .source-box, .access-box, .error-box {
+      display: none;
+      margin-top: 10px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 13px;
+      background: rgba(15,23,42,.65);
+      padding: 12px;
+    }
+    .two-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 70px;
+      position: relative;
+    }
+    .col h5 { margin: 0 0 12px; color: var(--gold); text-transform: uppercase; letter-spacing: .08em; font-size: .9rem; }
+    .match-card { margin-bottom: 12px; }
+    .match-card.selected { border-color: rgba(56,189,248,.78); background: rgba(56,189,248,.11); transform: translateX(4px); }
+    .match-card.good { border-color: rgba(74,222,128,.46); background: rgba(74,222,128,.09); }
+    .match-card strong { display: block; margin-bottom: 8px; }
+    .hint { color: #ffe3a4; font-size: .85rem; margin-top: 8px; display: none; }
+    .site[data-on~="indices"] .hint { display: block; }
+    .site[data-on~="contrat"] .contract-box,
+    .site[data-on~="carte"] .map-box,
+    .site[data-on~="frise"] .frise-box,
+    .site[data-on~="coach"] .coach-box,
+    .site[data-on~="glossaire"] .glossaire-box,
+    .site[data-on~="metacognition"] .meta-box,
+    .site[data-on~="sources"] .source-box,
+    .site[data-on~="access"] .access-box,
+    .site[data-on~="erreurs"] .error-box { display: block; }
+    .progress-footer {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      border-top: 1px solid rgba(255,255,255,.11);
+      background: rgba(15,23,42,.9);
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .bar { flex: 0 1 300px; height: 10px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; }
+    .bar span { display: block; height: 100%; transform-origin: left; transform: scaleX(.36); background: linear-gradient(90deg, var(--accent), var(--purple)); }
+    .site[data-on~="progression"] .progress-note { display: inline; }
+    .progress-note { display: none; color: #c8f5ff; }
+
+    .transition-view, .notebook-view, .victory-view {
+      width: min(920px, 100%);
+      margin: 28px auto 0;
+      display: grid;
+      gap: 14px;
+    }
+    .modal-card {
+      background: rgba(30,41,59,.7);
+      text-align: center;
+      padding: 28px;
+    }
+    .modal-card h3 { margin: 0 0 12px; font-size: 2rem; }
+    .answer {
+      display: block;
+      width: 100%;
+      margin-top: 10px;
+      text-align: left;
+      border: 1px solid rgba(255,255,255,.1);
+      background: rgba(15,23,42,.62);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 13px;
+    }
+    .answer.good { border-color: rgba(74,222,128,.45); background: rgba(74,222,128,.1); }
+    .notebook-grid { display: grid; grid-template-columns: 260px 1fr; gap: 14px; }
+    .notebook-side, .notebook-main { border: 1px solid var(--line); background: rgba(15,23,42,.72); border-radius: 16px; padding: 16px; }
+    .flash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .final-map { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 14px; }
+    .final-step { border: 1px solid var(--line); border-radius: 13px; padding: 12px; background: rgba(255,255,255,.05); }
+
+    .result {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(9,17,28,.88);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 190px;
+      resize: vertical;
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(0,0,0,.28);
+      color: var(--text);
+      padding: 13px;
+      line-height: 1.48;
+    }
+    .toast { min-height: 22px; margin-top: 9px; color: var(--green); font-weight: 850; }
+    button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px solid rgba(56,189,248,.42); outline-offset: 3px; }
+
+    @media (max-width: 1180px) {
+      .workspace, .real-header, .notebook-grid { grid-template-columns: 1fr; }
+      .chooser { position: static; max-height: none; }
+      .path-grid, .method-grid, .oeuvre-panel, .two-cols, .flash-grid, .final-map { grid-template-columns: 1fr; gap: 12px; }
+      .icon-row, .actions { justify-content: flex-start; }
+      .site-title { text-align: left; }
+    }
+    @media (max-width: 720px) {
+      .app { width: min(100% - 18px, 1540px); padding-top: 12px; }
+      .artifact-top { flex-direction: column; align-items: flex-start; }
+      .presets, .filters { grid-template-columns: 1fr; }
+      .site-inner { padding: 12px; }
+      .hero-real h3 { font-size: clamp(2.35rem, 18vw, 4rem); }
+      .progress-footer { position: static; flex-direction: column; align-items: flex-start; }
+      .bar { width: 100%; flex-basis: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="artifact-top">
+      <div class="artifact-title">
+        <h1>Prototype representatif des ameliorations de guidage</h1>
+        <p>Cette version simule les vrais ecrans du site : accueil, niveau d'association, transition, carnet et synthese finale. Le cadrage central est maintenant explicite : vulgariser <em>La Theorie que Pierre a batie</em> grace au cas historique de la planete Vulcain.</p>
+      </div>
+      <div class="actions">
+        <button class="btn gold" type="button" id="coreBtn">Noyau recommande</button>
+        <button class="btn" type="button" id="clearBtn">Tout decocher</button>
+        <a class="btn primary" href="#resume">Resume</a>
+      </div>
+    </header>
+
+    <section class="workspace">
+      <aside class="chooser">
+        <div class="chooser-head">
+          <div>
+            <h2>20 ameliorations</h2>
+            <p>Coche les options, puis change d'ecran pour voir ou elles s'integrent dans le parcours reel.</p>
+          </div>
+          <span class="count" id="count">0/20</span>
+        </div>
+
+        <div class="presets">
+          <button class="preset" type="button" data-preset="core">Comprendre le site</button>
+          <button class="preset" type="button" data-preset="work">Mettre l'oeuvre en avant</button>
+          <button class="preset" type="button" data-preset="teacher">Usage cours</button>
+          <button class="preset" type="button" data-preset="all">Tout tester</button>
+        </div>
+
+        <div class="filters">
+          <button class="filter active" type="button" data-filter="all">Tout</button>
+          <button class="filter" type="button" data-filter="sens">Sens</button>
+          <button class="filter" type="button" data-filter="jeu">Jeu</button>
+          <button class="filter" type="button" data-filter="cours">Cours</button>
+        </div>
+
+        <div class="option-list" id="options"></div>
+      </aside>
+
+      <section class="stage">
+        <nav class="view-tabs" aria-label="Ecrans simules">
+          <button type="button" class="active" data-view="intro">Accueil</button>
+          <button type="button" data-view="level">Niveau 1</button>
+          <button type="button" data-view="transition">Transition</button>
+          <button type="button" data-view="notebook">Carnet</button>
+          <button type="button" data-view="victory">Final</button>
+        </nav>
+
+        <div class="site" id="site" data-on="">
+          <div class="site-inner">
+            <header class="real-header">
+              <div class="icon-row">
+                <div class="icon">⌂</div>
+                <div class="icon">☰</div>
+                <div class="icon">≡</div>
+              </div>
+              <div class="site-title">
+                <h2>Le Mystere Vulcain</h2>
+                <div class="level-nav">
+                  <span class="current">Niv 1 : Theorie</span>
+                  <span>Niv 2 : Histoire</span>
+                  <span>Niv 3 : Poeme</span>
+                  <span>Niv 4 : Video</span>
+                  <span>Niv 5 : Labo</span>
+                </div>
+              </div>
+              <div></div>
+            </header>
+
+            <section class="site-screen intro active" data-screen="intro">
+              <div class="intro-screen">
+                <div class="hero-real">
+                  <span class="pill">Enquete historique et scientifique</span>
+                  <h3>La Planete<br>Fantome</h3>
+                  <p>Plongez en 1859. Decouvrez comment le plus grand genie de son temps a invente par le calcul une planete qui n'existait pas, et pourquoi le monde entier l'a cru pendant 50 ans.</p>
+                  <div class="thesis-band these">
+                    <strong>Ce que le site sert a comprendre</strong>
+                    <p>Le site vulgarise <em>La Theorie que Pierre a batie</em> : une oeuvre qui montre comment une theorie scientifique se construit, se fragilise, resiste aux anomalies, puis peut etre remplacee. La planete Vulcain devient l'exemple historique qui rend ce mecanisme visible.</p>
+                  </div>
+                  <div class="oeuvre-panel oeuvre">
+                    <div class="oeuvre-card">
+                      <b>L'oeuvre a vulgariser</b>
+                      <p><em>La Theorie que Pierre a batie</em> sert de fil conducteur : elle raconte la chaine des concepts qui font tenir ou tomber une explication scientifique.</p>
+                    </div>
+                    <div class="oeuvre-card">
+                      <b>Le cas qui rend l'oeuvre concrete</b>
+                      <p>Vulcain montre cette chaine en situation : Newton, Mercure, Le Verrier, l'observation douteuse, la controverse, puis Einstein.</p>
+                    </div>
+                  </div>
+                  <div class="work-anchor mode-emploi">
+                    <strong>Avant de commencer</strong>
+                    <p>Tu vas apprendre une oeuvre en jouant : d'abord les concepts, ensuite leur incarnation historique, puis leur restitution en poeme, video et cas de transfert.</p>
+                  </div>
+                  <button class="start" type="button">Commencer l'aventure →</button>
+                </div>
+
+                <div class="path-grid">
+                  <div class="path-card"><strong>1. Comprendre les concepts</strong><p>Theorie, anomalie, facteur oublie, expert reconnu, test experimental.</p></div>
+                  <div class="path-card"><strong>2. Les voir dans Vulcain</strong><p>Chaque notion devient une etape de l'affaire Mercure-Le Verrier.</p></div>
+                  <div class="path-card"><strong>3. Recomposer l'oeuvre</strong><p>Le poeme donne une forme memorable a la chaine logique.</p></div>
+                  <div class="path-card"><strong>4. Transferer</strong><p>Les memes notions servent a lire d'autres erreurs scientifiques.</p></div>
+                </div>
+
+                <div class="method">
+                  <h4>Demarche actuelle du site</h4>
+                  <p>Le jeu teste deja des connaissances, mais il peut mieux expliciter le lien entre l'oeuvre, l'exemple historique et l'objectif pedagogique.</p>
+                  <div class="method-grid">
+                    <div class="method-block"><strong>Maieutique</strong><p>Faire trouver progressivement au lieu d'exposer seulement.</p></div>
+                    <div class="method-block"><strong>Generation active</strong><p>Associer, completer, justifier, reformuler.</p></div>
+                    <div class="method-block"><strong>Epistemologie</strong><p>Comprendre comment la science avance par modeles, preuves et controverses.</p></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="site-screen" data-screen="level">
+              <div class="level-layout">
+                <div class="instruction">
+                  <h4>L'Architecte des Savoirs</h4>
+                  <p>Associez chaque concept scientifique fondamental a sa definition precise. Comprenez les regles du jeu avant de decouvrir l'histoire.</p>
+                  <div class="contract-box contrat"><strong>Contrat d'apprentissage</strong><p>A la fin de ce niveau, tu dois pouvoir expliquer avec tes mots comment l'oeuvre distingue theorie, anomalie, preuve et changement de cadre.</p></div>
+                  <div class="map-box carte"><strong>Carte de progression</strong><p>Concept abstrait → exemple Vulcain → fragment du poeme → transfert vers un autre cas scientifique.</p></div>
+                  <div class="frise-box frise"><strong>Frise utile</strong><p>1859 : Vulcain est annoncee. 1877 : Le Verrier meurt sans preuve solide. 1915 : Einstein explique Mercure autrement.</p></div>
+                </div>
+
+                <div class="two-cols">
+                  <div class="col">
+                    <h5>Concepts</h5>
+                    <div class="match-card selected"><strong>La Theorie</strong><p>Un cadre coherent soutenu par des preuves, pas une simple opinion.</p><div class="hint">Indice : dans l'oeuvre, c'est la maison intellectuelle que Pierre a batie.</div></div>
+                    <div class="match-card"><strong>L'Erreur de Signe</strong><p>Un decalage minuscule qui met le modele en difficulte.</p><div class="hint">Indice : cherche ce qui "mine" la theorie.</div></div>
+                    <div class="match-card"><strong>Le Facteur Oublie</strong><p>Une variable absente du modele : ici, la relativite.</p><div class="hint">Indice : ce n'est pas visible depuis Newton.</div></div>
+                  </div>
+                  <div class="col">
+                    <h5>Definitions scientifiques</h5>
+                    <div class="match-card good"><strong>Le plus haut degre de certitude</strong><p>Un ensemble de lois et de notions appuye par des preuves experimentales.</p></div>
+                    <div class="match-card"><strong>Le biais de modele</strong><p>Une loi ou variable non prise en compte rend le calcul incomplet.</p></div>
+                    <div class="match-card"><strong>L'analogie seduisante</strong><p>Raisonner par ressemblance sans preuve suffisante.</p></div>
+                  </div>
+                </div>
+
+                <div class="coach-box coach"><strong>Coach contextuel</strong><p>Tu as selectionne "theorie". Demande-toi si la proposition parle d'un cadre prouve ou d'une hypothese provisoire.</p></div>
+                <div class="glossaire-box glossaire"><strong>Glossaire rapide</strong><p>Theorie : cadre explicatif robuste. Hypothese : piste a tester. Anomalie : fait qui resiste au modele. Paradigme : cadre dominant.</p></div>
+                <div class="meta-box metacognition"><strong>Pause metacognitive</strong><p>Qu'est-ce qui t'a aide a choisir : le mot, l'exemple, ou la logique de l'oeuvre ?</p></div>
+                <div class="source-box sources"><strong>Source reliee</strong><p>Ce concept mobilise Kuhn pour la notion de paradigme et Levenson pour le recit historique de Vulcain.</p></div>
+                <div class="access-box access"><strong>Mode lisibilite</strong><p>Consignes plus courtes, animations reduites, focus clavier visible et contraste renforce.</p></div>
+                <div class="error-box erreurs"><strong>Correction plus utile</strong><p>Erreur possible : confondre "theorie scientifique" et "devinette". Le site explique la distinction avant de laisser recommencer.</p></div>
+              </div>
+            </section>
+
+            <section class="site-screen" data-screen="transition">
+              <div class="transition-view">
+                <div class="modal-card">
+                  <h3>Question de validation</h3>
+                  <p>Qu'est-ce qu'une theorie scientifique dans <em>La Theorie que Pierre a batie</em> ?</p>
+                  <button class="answer" type="button">Une simple devinette sans preuve.</button>
+                  <button class="answer good" type="button">Un cadre coherent soutenu par des preuves, que Vulcain va mettre en tension.</button>
+                  <button class="answer" type="button">Une opinion partagee par beaucoup de gens.</button>
+                  <div class="modal-card debrief" style="margin-top:14px; padding:16px;">
+                    <strong>Debrief pedagogique</strong>
+                    <p>Ce niveau n'etait pas un quiz de vocabulaire : il preparait la lecture de l'oeuvre. Tu sais maintenant reconnaitre la structure intellectuelle que l'histoire de Vulcain va fragiliser.</p>
+                  </div>
+                  <div class="modal-card comparaison" style="margin-top:14px; padding:16px;">
+                    <strong>Comparaison explicite</strong>
+                    <p>Dans l'oeuvre, le concept est abstrait. Dans Vulcain, il devient concret : Newton fonctionne presque parfaitement, mais Mercure resiste.</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="site-screen" data-screen="notebook">
+              <div class="notebook-view">
+                <div class="notebook-grid">
+                  <aside class="notebook-side">
+                    <h3>Carnet de bord</h3>
+                    <p>Archive des connaissances acquises.</p>
+                    <div class="modal-card progression" style="margin-top:12px; padding:14px;">
+                      <strong>Progression lisible</strong>
+                      <p>Concept maitrise : definition, exemple Vulcain, fragment de l'oeuvre, transfert.</p>
+                    </div>
+                    <div class="modal-card enseignant" style="margin-top:12px; padding:14px;">
+                      <strong>Mode enseignant</strong>
+                      <p>Objectifs, duree, trace ecrite, questions de relance et criteres de restitution.</p>
+                    </div>
+                  </aside>
+                  <div class="notebook-main">
+                    <h3>Indices trouves</h3>
+                    <div class="flash-grid">
+                      <div class="match-card"><strong>La Theorie</strong><p>Dans l'oeuvre : ce que Pierre a batie. Dans Vulcain : la mecanique newtonienne.</p></div>
+                      <div class="match-card"><strong>L'Anomalie</strong><p>Dans l'oeuvre : ce qui mine. Dans Vulcain : les 43 secondes d'arc de Mercure.</p></div>
+                    </div>
+                    <div class="modal-card carnet" style="margin-top:14px; padding:16px;">
+                      <strong>Carnet actif</strong>
+                      <p>Nouvelle question : "Quelle phrase de l'oeuvre permet de raconter le moment ou Vulcain devient suspecte ?"</p>
+                    </div>
+                    <div class="modal-card restitution" style="margin-top:14px; padding:16px;">
+                      <strong>Preparation de restitution</strong>
+                      <p>En une phrase : explique comment l'exemple de Vulcain aide a comprendre l'oeuvre.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="site-screen" data-screen="victory">
+              <div class="victory-view">
+                <div class="modal-card">
+                  <h3>Jeu complete</h3>
+                  <p>Le mystere de Vulcain est resolu : ce n'etait pas une planete, mais une incomprehension de la gravite elle-meme.</p>
+                  <div class="modal-card finale" style="margin-top:14px; padding:16px;">
+                    <strong>Synthese finale de l'oeuvre</strong>
+                    <p>Tu peux maintenant relire <em>La Theorie que Pierre a batie</em> comme une chaine : une theorie solide, une anomalie, des hypotheses pour la sauver, une controverse, puis un nouveau cadre explicatif.</p>
+                    <div class="final-map">
+                      <div class="final-step">Theorie<br><small>Newton</small></div>
+                      <div class="final-step">Anomalie<br><small>Mercure</small></div>
+                      <div class="final-step">Hypothese<br><small>Vulcain</small></div>
+                      <div class="final-step">Controverse<br><small>Eclipses</small></div>
+                      <div class="final-step">Nouvelle theorie<br><small>Einstein</small></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <footer class="progress-footer">
+            <div><strong>SYNC: 36%</strong> <span class="progress-note">· l'utilisateur sait ce que ce niveau apporte a la comprehension de l'oeuvre</span></div>
+            <div class="bar"><span></span></div>
+          </footer>
+        </div>
+
+        <section class="result" id="resume">
+          <h2>Resume a me renvoyer</h2>
+          <textarea id="summary" readonly></textarea>
+          <div class="actions" style="margin-top:10px; justify-content:flex-start;">
+            <button class="btn primary" type="button" id="copyBtn">Copier</button>
+            <button class="btn" type="button" id="downloadBtn">Telecharger .txt</button>
+          </div>
+          <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const improvements = [
+      ["these", "These d'usage visible des l'accueil", "Dire clairement que le site vulgarise l'oeuvre La Theorie que Pierre a batie par le cas Vulcain.", "sens", "Accueil", "fort"],
+      ["oeuvre", "Bloc oeuvre / exemple historique", "Separer visuellement l'oeuvre a comprendre et Vulcain comme exemple qui la rend concrete.", "sens", "Accueil", "fort"],
+      ["mode-emploi", "Mode d'emploi du parcours", "Expliquer que l'on passe du concept abstrait a l'exemple historique, puis a la restitution.", "sens", "Accueil", "moyen"],
+      ["carte", "Carte concept -> Vulcain -> oeuvre", "Montrer la logique du parcours a chaque niveau pour eviter l'impression de mini-jeux separes.", "sens", "Global", "fort"],
+      ["frise", "Frise historique contextuelle", "Situer Le Verrier, Mercure, Vulcain et Einstein pour comprendre le recit.", "sens", "Accueil+niveaux", "moyen"],
+      ["contrat", "Contrat d'apprentissage par niveau", "Dire le but, la competence travaillee et la preuve de comprehension attendue.", "jeu", "Niveaux", "fort"],
+      ["coach", "Coach contextuel", "Aider l'utilisateur a raisonner sans donner directement la reponse.", "jeu", "Niveaux", "fort"],
+      ["indices", "Indices relies a l'oeuvre", "Faire comprendre que les indices ne sont pas decoratifs : ils pointent vers une phrase ou une idee de l'oeuvre.", "jeu", "Cartes", "moyen"],
+      ["glossaire", "Glossaire epistemologique rapide", "Rendre les termes difficiles accessibles sans quitter l'activite.", "jeu", "Global", "moyen"],
+      ["metacognition", "Pause metacognitive", "Demander a l'apprenant de verbaliser pourquoi il a choisi ou hesite.", "cours", "Transitions", "moyen"],
+      ["debrief", "Debrief apres chaque niveau", "Transformer les transitions en moments de sens, pas seulement en quiz.", "sens", "Transitions", "fort"],
+      ["comparaison", "Comparaison abstrait/concret", "Faire apparaitre ce que l'oeuvre dit et ce que Vulcain montre.", "sens", "Transitions", "fort"],
+      ["carnet", "Carnet actif", "Passer d'une archive passive a un outil de trace ecrite et de reformulation.", "cours", "Carnet", "fort"],
+      ["sources", "Sources reliees aux cartes", "Associer notions et faits aux sources pour renforcer la demarche critique.", "cours", "Cartes", "moyen"],
+      ["progression", "Progression de maitrise", "Montrer ce qui est acquis : definir, identifier dans Vulcain, rattacher a l'oeuvre, transferer.", "jeu", "Global", "moyen"],
+      ["enseignant", "Mode enseignant", "Ajouter objectifs de seance, duree, questions de relance et trace ecrite.", "cours", "Carnet/menu", "moyen"],
+      ["access", "Mode lisibilite calme", "Ameliorer contraste, consignes, focus clavier et reduction des animations.", "jeu", "Global", "moyen"],
+      ["erreurs", "Feedbacks d'erreur explicatifs", "Dire quelle confusion conceptuelle se produit, pas seulement que la reponse est fausse.", "jeu", "Feedback", "fort"],
+      ["restitution", "Question de restitution", "Preparer une phrase finale : comment Vulcain aide a comprendre l'oeuvre.", "cours", "Carnet", "fort"],
+      ["finale", "Carte de synthese finale", "Relier la theorie, l'anomalie, Vulcain, la controverse et Einstein a la structure de l'oeuvre.", "sens", "Final", "fort"]
+    ];
+
+    const presets = {
+      core: ["these","oeuvre","mode-emploi","contrat","carte","debrief","comparaison","finale"],
+      work: ["these","oeuvre","mode-emploi","carte","indices","comparaison","carnet","restitution","finale"],
+      teacher: ["these","contrat","metacognition","carnet","sources","progression","enseignant","restitution","access"],
+      all: improvements.map(i => i[0])
+    };
+
+    const selected = new Set(JSON.parse(localStorage.getItem("vulcain-guide-v2") || "[]"));
+    const options = document.querySelector("#options");
+    const site = document.querySelector("#site");
+    const count = document.querySelector("#count");
+    const summary = document.querySelector("#summary");
+    const toast = document.querySelector("#toast");
+    let filter = "all";
+
+    function drawOptions() {
+      options.innerHTML = "";
+      improvements.filter(i => filter === "all" || i[3] === filter).forEach(i => {
+        const label = document.createElement("label");
+        label.className = "option";
+        label.innerHTML = `
+          <input type="checkbox" value="${i[0]}" ${selected.has(i[0]) ? "checked" : ""}>
+          <span>
+            <strong>${i[1]}</strong>
+            <small>${i[2]}</small>
+            <span class="tags"><span class="tag">${i[3]}</span><span class="tag">${i[4]}</span><span class="tag">priorite ${i[5]}</span></span>
+          </span>`;
+        label.querySelector("input").addEventListener("change", e => {
+          e.target.checked ? selected.add(i[0]) : selected.delete(i[0]);
+          update();
+        });
+        options.appendChild(label);
+      });
+    }
+
+    function update() {
+      const ids = [...selected];
+      localStorage.setItem("vulcain-guide-v2", JSON.stringify(ids));
+      site.dataset.on = ids.join(" ");
+      count.textContent = `${ids.length}/20`;
+      const chosen = ids.length ? ids.map((id, idx) => {
+        const i = improvements.find(x => x[0] === id);
+        return `${idx + 1}. ${i[1]} - ${i[2]} [zone: ${i[4]}, priorite: ${i[5]}]`;
+      }).join("\n") : "Aucune amelioration selectionnee.";
+      summary.value = `Je veux ameliorer Le Mystere Vulcain avec ces choix :\n\n${chosen}\n\nCadrage obligatoire : le site doit d'abord faire comprendre qu'il vulgarise l'oeuvre La Theorie que Pierre a batie, et que la planete Vulcain sert d'exemple historique pour rendre cette oeuvre et sa demarche epistemologique comprehensibles.\n\nContraintes : garder le principe du jeu en niveaux, guider davantage l'utilisateur au fur et a mesure, rendre le but du site evident des l'accueil.`;
+      drawOptions();
+    }
+
+    document.querySelectorAll(".filter").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".filter").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      filter = btn.dataset.filter;
+      drawOptions();
+    }));
+
+    document.querySelectorAll(".preset").forEach(btn => btn.addEventListener("click", () => {
+      selected.clear();
+      presets[btn.dataset.preset].forEach(id => selected.add(id));
+      update();
+    }));
+
+    document.querySelector("#coreBtn").addEventListener("click", () => {
+      selected.clear();
+      presets.core.forEach(id => selected.add(id));
+      update();
+    });
+    document.querySelector("#clearBtn").addEventListener("click", () => { selected.clear(); update(); });
+
+    document.querySelectorAll(".view-tabs button").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".view-tabs button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".site-screen").forEach(s => s.classList.toggle("active", s.dataset.screen === btn.dataset.view));
+    }));
+
+    document.querySelector("#copyBtn").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(summary.value); toast.textContent = "Resume copie."; }
+      catch { summary.select(); document.execCommand("copy"); toast.textContent = "Resume selectionne."; }
+      setTimeout(() => toast.textContent = "", 2500);
+    });
+    document.querySelector("#downloadBtn").addEventListener("click", () => {
+      const blob = new Blob([summary.value], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "choix-guidage-vulcain.txt";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    drawOptions();
+    update();
+  </script>
+</body>
+</html>

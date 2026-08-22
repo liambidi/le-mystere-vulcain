@@ -1,0 +1,15 @@
+# Configuration Netlify — Le Mystère Vulcain
+# Indique comment construire le site et où trouver les fonctions serverless.
+
+[build]
+  command = "npm run build"   # Vite construit le site dans le dossier dist/
+  publish = "dist"            # C'est ce dossier qui est mis en ligne
+
+[functions]
+  directory = "netlify/functions"  # Nos fonctions (le proxy qui cache la clé)
+  node_bundler = "esbuild"
+
+# Réglages pour le développement local (commande : npx netlify dev)
+[dev]
+  command = "npm run dev"     # Lance Vite
+  targetPort = 3000           # Le port sur lequel Vite tourne (voir vite.config.ts)

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Le Mystère Vulcain</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              space: {
+                900: '#0f172a',
+                800: '#1e293b',
+                700: '#334155',
+                accent: '#38bdf8',
+                gold: '#fbbf24'
+              }
+            },
+            animation: {
+              'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      body {
+        background-color: #0f172a;
+        color: white;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        overflow-x: hidden;
+      }
+      /* Custom scrollbar */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #1e293b; 
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #475569; 
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #64748b;
+      }
+
+      /* --- Anneau de focus visible ---------------------------------------
+         Le projet n'avait aucune regle :focus-visible : un utilisateur au
+         clavier ne voyait jamais ou il se trouvait. */
+      :focus-visible {
+        outline: 3px solid #f0bd56;
+        outline-offset: 3px;
+        border-radius: 4px;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      [role='button']:focus-visible {
+        box-shadow: 0 0 0 6px rgba(240, 189, 86, 0.22);
+      }
+
+      /* --- Animation d'erreur --------------------------------------------
+         La classe animate-shake etait utilisee dans GameLevel et Level3 alors
+         qu'aucune keyframe shake n'existait dans le projet : le signal
+         d'erreur ne s'affichait donc jamais. */
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        15% { transform: translateX(-7px); }
+        30% { transform: translateX(6px); }
+        45% { transform: translateX(-4px); }
+        60% { transform: translateX(3px); }
+        80% { transform: translateX(-2px); }
+      }
+      .animate-shake {
+        animation: shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      }
+
+      /* --- Mode calme reellement silencieux -------------------------------
+         L'ancien mode calme retirait une seule animate-pulse pendant que le
+         fond tournait et que des dizaines d'elements pulsaient. On coupe tout,
+         sauf le tremblement d'erreur qui porte une information pedagogique. */
+      [data-calme='oui'] *,
+      [data-calme='oui'] *::before,
+      [data-calme='oui'] *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+      [data-calme='oui'] .animate-shake {
+        animation: shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both !important;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+        .animate-shake {
+          animation: shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both !important;
+        }
+      }
+
+      /* --- Cibles de clic a 44 px ----------------------------------------- */
+      button,
+      a[class*='rounded'] {
+        min-height: 44px;
+        min-width: 44px;
+      }
+
+      /* --- Etat non chromatique -------------------------------------------
+         Reussite et erreur ne differaient que par le vert et le rouge. */
+      .marque-etat { position: relative; }
+      .marque-etat::before {
+        content: attr(data-etat);
+        position: absolute;
+        top: 6px;
+        right: 8px;
+        z-index: 5;
+        font: 700 0.62rem/1.5 ui-monospace, 'Cascadia Code', monospace;
+        letter-spacing: 0.06em;
+        border-radius: 3px;
+        padding: 1px 5px;
+      }
+      .marque-etat[data-etat='OK']::before {
+        color: #7fd6a0;
+        border: 1px solid rgba(127, 214, 160, 0.5);
+      }
+      .marque-etat[data-etat='X']::before {
+        color: #ef9b90;
+        border: 1px solid rgba(239, 155, 144, 0.5);
+      }
+
+      /* --- Cartouche de page de titre -------------------------------------- */
+      .cartouche-titre {
+        display: inline-block;
+        padding: 12px 34px 14px;
+        border-top: 1px solid rgba(240, 189, 86, 0.55);
+        border-bottom: 1px solid rgba(240, 189, 86, 0.55);
+        box-shadow: 0 3px 0 -2px rgba(240, 189, 86, 0.3),
+          0 -3px 0 -2px rgba(240, 189, 86, 0.3);
+      }
+      .titre-serif {
+        font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+      }
+
+      /* --- Frise de progression des niveaux -------------------------------- */
+      .frise { position: relative; }
+      .frise::before {
+        content: '';
+        position: absolute;
+        left: 8%;
+        right: 8%;
+        top: 21px;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.22);
+      }
+
+      /* --- La meme frise, sur l'accueil -------------------------------------
+         Le trait passe par le centre des pastilles de 36 px, donc a 18 px du
+         haut. Il ne s'affiche qu'a partir du moment ou les cinq etapes tiennent
+         sur une seule ligne : en colonne, un trait horizontal ne relierait
+         plus rien. */
+      .frise-parcours {
+        position: relative;
+      }
+      @media (min-width: 1024px) {
+        .frise-parcours::before {
+          content: '';
+          position: absolute;
+          left: 10%;
+          right: 10%;
+          top: 18px;
+          height: 1px;
+          background: rgba(255, 255, 255, 0.22);
+        }
+      }
+
+      /* --- Le coach flottant -------------------------------------------------
+         Recette rendue par atelier-coach-flottant.html le 2026-08-22 :
+         diametre 84px, teinte or #fbbf24, socle verre depoli, arrivee « signal
+         qui accroche » apres 600ms et rejouee a chaque etape, flottement + halo
+         + respiration, pastille compteur rouge #f87171, bulle parchemin 420px
+         en depliage avec pointe, bandeau et repere critique, repli a 8s,
+         distance au bord 42px, pas de reouverture au choix d'un concept.
+         Reste sous z-50 pour que les modales le recouvrent. */
+      .coach-flottant {
+        position: fixed;
+        right: var(--coach-marge, 42px);
+        bottom: var(--coach-marge, 42px);
+        z-index: 45;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 10px;
+        --coach-taille: 84px;
+        --coach-teinte: #fbbf24;
+        --coach-badge: #f87171;
+      }
+      .coach-flottant[hidden] { display: none; }
+      /* Le conteneur fait la largeur de la bulle, 420 px. S'il capte les clics,
+         il rend inatteignables les cartes qui passent dessous, meme quand la
+         bulle est repliee. Seules la pastille et la bulle recoivent les clics. */
+      .coach-flottant { pointer-events: none; }
+      .coach-pastille, .coach-bulle { pointer-events: auto; }
+
+      .coach-pastille {
+        position: relative;
+        width: var(--coach-taille);
+        height: var(--coach-taille);
+        border-radius: 50%;
+        border: none;
+        padding: 0;
+        background: none;
+        flex: none;
+        display: grid;
+        place-items: center;
+        color: var(--coach-teinte);
+        transition: transform .18s ease;
+      }
+      .coach-pastille:hover { transform: translateY(-2px) scale(1.04); }
+      .coach-pastille:active { transform: scale(.97); }
+      .coach-pastille:focus-visible { outline: 3px solid var(--coach-teinte); outline-offset: 4px; }
+
+      .coach-socle {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: rgba(15, 23, 42, .62);
+        backdrop-filter: blur(9px);
+        border: 1px solid rgba(251, 191, 36, .42);
+        box-shadow: 0 8px 26px rgba(0, 0, 0, .45);
+      }
+      .coach-dessin { position: relative; width: 74%; height: 74%; display: grid; place-items: center; }
+      .coach-dessin svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+      .coach-halo {
+        position: absolute;
+        inset: -12%;
+        border-radius: 50%;
+        pointer-events: none;
+        background: radial-gradient(circle, rgba(251, 191, 36, .44) 0%, transparent 68%);
+        animation: coach-halo 3.2s ease-in-out infinite;
+      }
+      @keyframes coach-halo {
+        0%, 100% { opacity: .22; transform: scale(.92); }
+        50%      { opacity: .62; transform: scale(1.1); }
+      }
+
+      .coach-flotte { animation: coach-flotte 3.6s ease-in-out infinite; }
+      @keyframes coach-flotte {
+        0%, 100% { transform: translateY(0); }
+        50%      { transform: translateY(-7px); }
+      }
+      .coach-respire { animation: coach-respire 4.2s ease-in-out infinite; }
+      @keyframes coach-respire {
+        0%, 100% { transform: scale(1); }
+        50%      { transform: scale(1.06); }
+      }
+
+      /* « Signal qui accroche » : le coach accroche par intermittence avant de
+         se stabiliser, comme une transmission qui se cale. */
+      .coach-entre { animation: coach-signal 1.15s ease-out both; }
+      @keyframes coach-signal {
+        0%   { opacity: 0;   transform: scale(.2); }
+        22%  { opacity: 1;   transform: scale(1.18); }
+        34%  { opacity: .25; transform: scale(.9); }
+        46%  { opacity: 1;   transform: scale(1.1); }
+        58%  { opacity: .4;  transform: scale(.96); }
+        100% { opacity: 1;   transform: scale(1); }
+      }
+
+      .coach-badge {
+        position: absolute;
+        top: -2px;
+        right: -2px;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: var(--coach-badge);
+        color: #2a0f0f;
+        font: 700 11px/20px ui-monospace, 'Cascadia Code', monospace;
+        text-align: center;
+        border: 2px solid #0b1220;
+      }
+
+      .coach-bulle {
+        position: relative;
+        width: 420px;
+        max-width: min(78vw, 420px);
+        border-radius: 16px;
+        padding: 14px 16px;
+        transform-origin: bottom right;
+        background: #f3ead9;
+        color: #20222a;
+        border: 1px solid rgba(0, 0, 0, .1);
+        box-shadow: 0 16px 38px rgba(0, 0, 0, .45);
+        animation: coach-deplie .34s cubic-bezier(.2, 1.2, .35, 1) both;
+      }
+      @keyframes coach-deplie {
+        from { opacity: 0; transform: scale(.55) translate(18px, 22px); }
+        to   { opacity: 1; transform: scale(1) translate(0, 0); }
+      }
+      .coach-bulle .surtitre {
+        color: #7b4f12;
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .1em;
+        margin-bottom: 6px;
+      }
+      /* Echange du 2026-08-23. La consigne, ce qu'il faut faire, occupe la
+         place forte. La question maieutique passe dessous, en petit. Les noms
+         de classe nomment le contenu, pas l'emplacement. */
+      .coach-bulle .consigne { font-size: 14.5px; font-weight: 700; line-height: 1.32; margin: 0 0 7px; color: inherit; opacity: 1; }
+      .coach-bulle .question { font-size: 12.6px; font-weight: 400; line-height: 1.5; margin: 0; color: #5f5648; opacity: .86; }
+      .coach-bulle .repere {
+        font-size: 10.8px;
+        line-height: 1.45;
+        margin: 8px 0 0;
+        padding-top: 7px;
+        color: #8a6a2f;
+        opacity: .78;
+        border-top: 1px solid rgba(122, 79, 18, .22);
+      }
+      .coach-bulle .fermer {
+        position: absolute;
+        top: 7px;
+        right: 8px;
+        width: 22px;
+        height: 22px;
+        border-radius: 5px;
+        border: none;
+        background: none;
+        font-size: 15px;
+        line-height: 1;
+        opacity: .42;
+        color: inherit;
+        cursor: pointer;
+      }
+      .coach-bulle .fermer:hover { opacity: 1; background: rgba(0, 0, 0, .1); }
+      .coach-bulle .pointe {
+        position: absolute;
+        bottom: -7px;
+        right: 34px;
+        width: 14px;
+        height: 14px;
+        transform: rotate(45deg);
+        background: #f3ead9;
+        border-right: 1px solid rgba(0, 0, 0, .1);
+        border-bottom: 1px solid rgba(0, 0, 0, .1);
+      }
+
+      /* Ouverture automatique : la bulle se voit mais ne prend aucun clic,
+         de sorte qu'elle ne peut pas masquer une carte a cliquer. Elle
+         redevient normale des que l'apprenant l'ouvre lui-meme. */
+      .coach-bulle-auto { pointer-events: none; }
+
+      /* Le mode calme du jeu et la preference systeme coupent le decor anime,
+         pas le coach lui-meme : il reste present, il cesse de bouger. */
+      .coach-calme .coach-halo,
+      .coach-calme .coach-flotte,
+      .coach-calme .coach-respire,
+      .coach-calme .coach-entre { animation: none; }
+      @media (prefers-reduced-motion: reduce) {
+        .coach-flottant *, .coach-flottant { animation: none !important; }
+      }
+
+      @media (max-width: 640px) {
+        .coach-flottant { --coach-taille: 64px; right: 16px; bottom: 16px; }
+        .coach-bulle { width: min(88vw, 420px); }
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://esm.sh/@google/genai",
+    "lucide-react": "https://esm.sh/lucide-react@0.292.0?deps=react@18.3.1",
+    "react": "https://esm.sh/react@18.3.1",
+    "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime",
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.1/",
+    "react/": "https://aistudiocdn.com/react@^19.2.1/"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body>
+    <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>

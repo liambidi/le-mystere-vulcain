@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Le Mystere Vulcain - 5 directions par espace</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080b10;
+      --panel: #111720;
+      --panel-2: #182231;
+      --text: #f6f1e8;
+      --muted: #b9c0c9;
+      --soft: rgba(255,255,255,.08);
+      --line: rgba(255,255,255,.14);
+      --accent: #f0bd56;
+      --accent-2: #7cc7d8;
+      --danger: #e36b5d;
+      --ok: #78c087;
+      font-family: "Aptos", "Segoe UI", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        linear-gradient(115deg, rgba(124,199,216,.13), transparent 34rem),
+        linear-gradient(245deg, rgba(240,189,86,.12), transparent 32rem),
+        #070a0f;
+    }
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(124,199,216,.48);
+      outline-offset: 3px;
+    }
+
+    .page {
+      width: min(1560px, calc(100vw - 28px));
+      margin: 0 auto;
+      padding: 22px 0 42px;
+    }
+    .top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.7rem, 3.4vw, 3.6rem);
+      line-height: .98;
+      max-width: 16ch;
+      letter-spacing: 0;
+    }
+    .top p {
+      margin: 12px 0 0;
+      color: var(--muted);
+      line-height: 1.48;
+      max-width: 86ch;
+    }
+    .actions { display: flex; gap: 9px; flex-wrap: wrap; justify-content: flex-end; }
+    .btn {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding: 10px 13px;
+      font-weight: 850;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .btn:hover { transform: translateY(-1px); background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.26); }
+    .btn.primary { background: var(--text); color: #0b1017; border-color: transparent; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 420px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .side, .preview, .summary {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(11, 16, 23, .9);
+      box-shadow: 0 24px 90px rgba(0,0,0,.42);
+    }
+    .side {
+      position: sticky;
+      top: 14px;
+      max-height: calc(100vh - 28px);
+      overflow: auto;
+      padding: 16px;
+    }
+    .side h2, .summary h2 {
+      margin: 0;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      font-size: .96rem;
+    }
+    .side p, .summary p { color: var(--muted); line-height: 1.44; }
+    .selector { display: grid; gap: 12px; margin-top: 14px; }
+    .group-label {
+      color: #d9e2ea;
+      font-size: .78rem;
+      text-transform: uppercase;
+      letter-spacing: .09em;
+      font-weight: 950;
+    }
+    .tabs, .directions {
+      display: grid;
+      gap: 8px;
+    }
+    .tabs { grid-template-columns: 1fr 1fr; }
+    .tab, .direction, .artifact {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255,255,255,.045);
+      color: var(--text);
+      text-align: left;
+      padding: 11px;
+      transition: background .18s ease, border-color .18s ease, transform .18s ease;
+    }
+    .tab:hover, .direction:hover, .artifact:hover { background: rgba(255,255,255,.075); border-color: rgba(124,199,216,.42); }
+    .tab.active, .direction.active {
+      background: rgba(124,199,216,.13);
+      border-color: rgba(124,199,216,.6);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+    }
+    .tab strong, .direction strong, .artifact strong { display: block; line-height: 1.16; }
+    .tab small, .direction small, .artifact small { display: block; margin-top: 5px; color: var(--muted); line-height: 1.34; }
+    .choice-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+    .chip {
+      display: inline-flex;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.07);
+      color: #dce7ef;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: .7rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .artifact {
+      display: grid;
+      grid-template-columns: 26px 1fr;
+      gap: 10px;
+    }
+    .artifact input { width: 19px; height: 19px; margin-top: 2px; accent-color: var(--accent-2); }
+    .artifact-list { display: grid; gap: 8px; margin-top: 8px; }
+
+    .stage { display: grid; gap: 18px; min-width: 0; }
+    .preview-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .preview-head h2 { margin: 0; font-size: 1.2rem; }
+    .preview-head p { margin: 6px 0 0; color: var(--muted); line-height: 1.42; max-width: 72ch; }
+    .canvas {
+      padding: 18px;
+      background: #060910;
+      min-height: 720px;
+    }
+    .screen {
+      --screen-bg: #0d1420;
+      --surface: rgba(255,255,255,.075);
+      --surface-strong: rgba(255,255,255,.12);
+      --ink: #f7f3ea;
+      --sub: #c6d0d9;
+      --a: #e8b45a;
+      --b: #82c7dc;
+      --radius: 14px;
+      --card-radius: 12px;
+      position: relative;
+      min-height: 680px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 22px;
+      color: var(--ink);
+      background: var(--screen-bg);
+      transition: background .22s ease;
+    }
+    .screen:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: .9;
+      background:
+        radial-gradient(circle at 16% 8%, color-mix(in srgb, var(--b) 22%, transparent), transparent 22rem),
+        radial-gradient(circle at 88% 18%, color-mix(in srgb, var(--a) 20%, transparent), transparent 26rem),
+        linear-gradient(180deg, rgba(255,255,255,.035), transparent 34%);
+    }
+    .screen:after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: .13;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(180deg, #000, transparent 82%);
+    }
+    .screen-inner { position: relative; z-index: 2; padding: 18px; }
+    .appbar {
+      display: grid;
+      grid-template-columns: 152px 1fr 152px;
+      gap: 12px;
+      align-items: start;
+    }
+    .icons { display: flex; gap: 8px; }
+    .icon {
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: var(--surface);
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      color: var(--b);
+      font-weight: 950;
+    }
+    .brand { text-align: center; }
+    .brand h3 {
+      margin: 0;
+      font-size: clamp(1.1rem, 1.8vw, 1.55rem);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+    }
+    .nav {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      padding: 6px;
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(0,0,0,.18);
+      border-radius: 16px;
+    }
+    .nav span {
+      padding: 8px 10px;
+      border-radius: 11px;
+      color: color-mix(in srgb, var(--sub) 72%, transparent);
+      font-size: .8rem;
+      font-weight: 850;
+    }
+    .nav .on { color: var(--ink); background: var(--surface-strong); border: 1px solid rgba(255,255,255,.13); }
+
+    .mock {
+      display: grid;
+      gap: 18px;
+      padding: 34px 8px 90px;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(300px, .9fr);
+      gap: 30px;
+      align-items: center;
+      width: min(1120px, 100%);
+      margin: 0 auto;
+    }
+    .kicker {
+      display: inline-flex;
+      width: max-content;
+      align-items: center;
+      gap: 8px;
+      color: var(--a);
+      border: 1px solid color-mix(in srgb, var(--a) 42%, transparent);
+      background: color-mix(in srgb, var(--a) 12%, transparent);
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: .76rem;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      font-weight: 950;
+    }
+    .hero h4 {
+      margin: 18px 0 0;
+      font-size: clamp(2.6rem, 5.7vw, 6.3rem);
+      line-height: .9;
+      text-wrap: balance;
+    }
+    .hero p {
+      margin: 18px 0 0;
+      color: var(--sub);
+      font-size: clamp(1rem, 1.4vw, 1.18rem);
+      line-height: 1.5;
+      max-width: 64ch;
+    }
+    .cta {
+      display: inline-flex;
+      margin-top: 24px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--ink);
+      color: #111821;
+      padding: 14px 18px;
+      font-weight: 950;
+    }
+    .object {
+      min-height: 360px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,.14);
+      background: var(--surface);
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 26px 70px rgba(0,0,0,.34);
+    }
+    .object .orbit {
+      position: absolute;
+      inset: 44px;
+      border: 1px solid color-mix(in srgb, var(--b) 38%, transparent);
+      border-radius: 50%;
+      transform: rotate(-18deg);
+    }
+    .object .sun {
+      position: absolute;
+      width: 108px;
+      height: 108px;
+      left: 50%;
+      top: 50%;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, #fff4b9, var(--a) 58%, transparent 62%);
+      box-shadow: 0 0 58px color-mix(in srgb, var(--a) 42%, transparent);
+    }
+    .object .mercury {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      right: 58px;
+      top: 120px;
+      border-radius: 50%;
+      background: var(--b);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--b) 68%, transparent);
+    }
+    .cards, .association, .poem-layout, .video-layout, .lab-layout {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+    }
+    .cards { display: none; }
+    .screen[data-artifacts~="dense-map"] .cards { display: grid; }
+    .screen:not([data-artifacts~="hero-object"]) .hero { grid-template-columns: minmax(0, 1fr); }
+    .screen:not([data-artifacts~="hero-object"]) .object { display: none; }
+    .cards {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .mini, .game-card, .coach, .poem-page, .video-card, .lab-card, .artifact-card {
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: var(--card-radius);
+      background: var(--surface);
+      padding: 15px;
+    }
+    .mini strong, .game-card strong, .coach strong, .poem-page strong, .video-card strong, .lab-card strong, .artifact-card strong { display: block; color: var(--ink); }
+    .mini p, .game-card p, .coach p, .poem-page p, .video-card p, .lab-card p, .artifact-card p {
+      margin: 7px 0 0;
+      color: var(--sub);
+      line-height: 1.42;
+    }
+    .association {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .coach-stack { display: grid; gap: 10px; }
+    .game-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 56px;
+      padding: 16px;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: var(--radius);
+      background: rgba(0,0,0,.16);
+    }
+    .col h5 {
+      margin: 0 0 12px;
+      color: var(--a);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      font-size: .84rem;
+    }
+    .game-card { margin-bottom: 10px; min-height: 92px; }
+    .game-card.selected { border-color: color-mix(in srgb, var(--b) 72%, transparent); background: color-mix(in srgb, var(--b) 14%, transparent); }
+    .game-card.good { border-color: color-mix(in srgb, var(--ok) 58%, transparent); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+    .poem-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 16px;
+      align-items: stretch;
+    }
+    .poem-page {
+      min-height: 420px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.4rem, 2.2vw, 2.4rem);
+      line-height: 1.65;
+    }
+    .blank {
+      display: inline-block;
+      min-width: 132px;
+      margin: 0 5px;
+      border-radius: 8px;
+      background: rgba(0,0,0,.32);
+      color: transparent;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.2);
+    }
+    .deck { display: flex; flex-wrap: wrap; gap: 8px; align-content: start; }
+    .deck span {
+      border: 1px solid rgba(255,255,255,.14);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-weight: 850;
+      font-size: .86rem;
+    }
+    .video-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) 330px; gap: 16px; }
+    .video-card.main {
+      min-height: 410px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      background: #030507;
+    }
+    .play {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.2);
+      background: color-mix(in srgb, var(--a) 82%, #fff 10%);
+      color: #111821;
+      display: grid;
+      place-items: center;
+      font-size: 2rem;
+      margin: 0 auto 18px;
+    }
+    .lab-layout { display: grid; grid-template-columns: 1fr 300px; gap: 16px; align-items: center; }
+    .lab-card.big { min-height: 430px; display: grid; align-content: center; text-align: center; padding: 28px; }
+    .decision { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
+    .decision button { border-radius: 12px; border: 1px solid rgba(255,255,255,.14); padding: 14px; color: var(--ink); font-weight: 950; }
+    .decision .no { background: color-mix(in srgb, var(--danger) 28%, transparent); }
+    .decision .yes { background: color-mix(in srgb, var(--ok) 28%, transparent); }
+    .bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border-top: 1px solid rgba(255,255,255,.1);
+      background: rgba(0,0,0,.28);
+      padding: 13px 18px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      color: var(--sub);
+    }
+    .progress { width: min(320px, 42vw); height: 10px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; }
+    .progress span { display: block; height: 100%; width: 44%; background: linear-gradient(90deg, var(--b), var(--a)); }
+
+    .screen.dir-observatory {
+      --screen-bg: #091016;
+      --surface: rgba(220,230,234,.08);
+      --surface-strong: rgba(220,230,234,.14);
+      --ink: #eef3ef;
+      --sub: #b9c8c4;
+      --a: #d7b36a;
+      --b: #91b7bb;
+      --radius: 10px;
+      --card-radius: 9px;
+    }
+    .screen.dir-archive {
+      --screen-bg: #221b14;
+      --surface: rgba(250,235,204,.11);
+      --surface-strong: rgba(250,235,204,.18);
+      --ink: #fff4df;
+      --sub: #dcc9ad;
+      --a: #c18945;
+      --b: #d9ddc4;
+      --radius: 8px;
+      --card-radius: 7px;
+    }
+    .screen.dir-lab {
+      --screen-bg: #071212;
+      --surface: rgba(121, 221, 197, .09);
+      --surface-strong: rgba(121, 221, 197, .16);
+      --ink: #ebfff9;
+      --sub: #abd2cb;
+      --a: #d9d071;
+      --b: #79ddc5;
+      --radius: 16px;
+      --card-radius: 12px;
+    }
+    .screen.dir-manuscript {
+      --screen-bg: #17120d;
+      --surface: rgba(255,245,220,.1);
+      --surface-strong: rgba(255,245,220,.17);
+      --ink: #f8ead0;
+      --sub: #d1bfa3;
+      --a: #c96f49;
+      --b: #ddc499;
+      --radius: 18px;
+      --card-radius: 12px;
+    }
+    .screen.dir-public {
+      --screen-bg: #101017;
+      --surface: rgba(255,255,255,.08);
+      --surface-strong: rgba(255,255,255,.16);
+      --ink: #f7f6ff;
+      --sub: #c7c3d8;
+      --a: #f1ce63;
+      --b: #d9908f;
+      --radius: 6px;
+      --card-radius: 6px;
+    }
+
+    .screen[data-artifacts~="hero-object"] .object { transform: rotate(-1.2deg); }
+    .screen[data-artifacts~="source-strip"] .bottom:before { content: "Sources visibles : Levenson, Kuhn, Observatoire de Paris"; color: var(--a); font-weight: 850; }
+    .screen[data-artifacts~="coach-paper"] .coach { background: #f2e5c8; color: #241f17; border-color: rgba(0,0,0,.18); }
+    .screen[data-artifacts~="coach-paper"] .coach strong { color: #241f17; }
+    .screen[data-artifacts~="coach-paper"] .coach p { color: #64563d; }
+    .screen[data-artifacts~="artifact-drawer"] .artifact-drawer { display: grid; }
+    .screen[data-artifacts~="dense-map"] .cards { grid-template-columns: 1.2fr .8fr 1fr; }
+    .screen[data-artifacts~="poem-focus"] .poem-page { font-size: clamp(1.7rem, 2.8vw, 3rem); background: color-mix(in srgb, var(--surface) 88%, #000 12%); }
+    .screen[data-artifacts~="cinema-notes"] .video-layout { grid-template-columns: 1fr; }
+    .screen[data-artifacts~="lab-meter"] .lab-card.big:before {
+      content: "Confiance du modele : 72%";
+      display: block;
+      margin-bottom: 14px;
+      color: var(--a);
+      font-weight: 950;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      font-size: .8rem;
+    }
+    .artifact-drawer {
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      width: min(1120px, 100%);
+      margin: 0 auto;
+    }
+    .summary { padding: 16px; }
+    textarea {
+      width: 100%;
+      min-height: 190px;
+      margin-top: 12px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(0,0,0,.3);
+      color: var(--text);
+      padding: 13px;
+      line-height: 1.48;
+    }
+    .toast { min-height: 22px; color: var(--ok); font-weight: 850; margin-top: 8px; }
+
+    @media (max-width: 1180px) {
+      .workspace, .top, .appbar, .hero, .association, .poem-layout, .video-layout, .lab-layout { grid-template-columns: 1fr; }
+      .side { position: static; max-height: none; }
+      .brand { text-align: left; }
+      .actions { justify-content: flex-start; }
+      .game-grid, .cards, .artifact-drawer, .screen[data-artifacts~="dense-map"] .cards { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .page { width: min(100% - 18px, 1560px); padding-top: 12px; }
+      .tabs { grid-template-columns: 1fr; }
+      .canvas { padding: 10px; min-height: auto; }
+      .screen-inner { padding: 12px; }
+      .mock { padding-bottom: 18px; }
+      .bottom { position: static; flex-direction: column; align-items: flex-start; }
+      .progress { width: 100%; }
+      .hero h4 { font-size: clamp(2.35rem, 17vw, 4rem); }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="top">
+      <div>
+        <h1>5 directions visuelles par espace du site</h1>
+        <p>Choisis un espace, teste 5 propositions tres differentes, puis active des artefacts concrets. La previsualisation utilise les vrais contenus de Vulcain pour que tu puisses te projeter dans le resultat final avant qu'on le code.</p>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button" id="resetBtn">Remettre a zero</button>
+        <button class="btn primary" type="button" id="copyBtn">Copier le choix</button>
+      </div>
+    </header>
+
+    <section class="workspace">
+      <aside class="side">
+        <h2>Atelier de choix</h2>
+        <p>Chaque espace a 5 pistes. Selectionne celle qui te parle, puis coche les artefacts que tu veux voir dans le futur code.</p>
+
+        <div class="selector">
+          <div>
+            <div class="group-label">1. Espace du site</div>
+            <div class="tabs" id="spaceTabs"></div>
+          </div>
+
+          <div>
+            <div class="group-label">2. Direction graphique</div>
+            <div class="directions" id="directionList"></div>
+          </div>
+
+          <div>
+            <div class="group-label">3. Artefacts a garder/tester</div>
+            <div class="artifact-list" id="artifactList"></div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="stage">
+        <section class="preview">
+          <div class="preview-head">
+            <div>
+              <h2 id="previewTitle">Apercu</h2>
+              <p id="previewDesc"></p>
+            </div>
+            <span class="chip" id="codeHint">React/Tailwind</span>
+          </div>
+
+          <div class="canvas">
+            <div class="screen" id="screen">
+              <div class="screen-inner">
+                <header class="appbar">
+                  <div class="icons"><div class="icon">H</div><div class="icon">B</div><div class="icon">S</div></div>
+                  <div class="brand">
+                    <h3>Le Mystere Vulcain</h3>
+                    <nav class="nav" aria-label="Navigation simulee">
+                      <span id="navIntro">Accueil</span>
+                      <span id="navAssoc">Theorie</span>
+                      <span id="navPoem">Poeme</span>
+                      <span id="navVideo">Video</span>
+                      <span id="navLab">Labo</span>
+                    </nav>
+                  </div>
+                  <div></div>
+                </header>
+
+                <main class="mock" id="mock"></main>
+              </div>
+              <footer class="bottom">
+                <div><strong id="syncLabel">SYNC: 44%</strong> · <span id="bottomText">definir, tester, restituer</span></div>
+                <div class="progress"><span></span></div>
+              </footer>
+            </div>
+          </div>
+        </section>
+
+        <section class="summary" id="resume">
+          <h2>Resume exploitable pour coder</h2>
+          <p>Tu peux me renvoyer ce bloc apres tes tests. Il transforme tes choix en consignes de code assez directes.</p>
+          <textarea id="summary" readonly></textarea>
+          <div class="actions" style="justify-content:flex-start;margin-top:10px;">
+            <button class="btn primary" type="button" id="copyBtn2">Copier</button>
+            <button class="btn" type="button" id="downloadBtn">Telecharger .txt</button>
+          </div>
+          <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const spaces = {
+      intro: {
+        label: "Accueil",
+        role: "faire comprendre en 10 secondes l'oeuvre, Vulcain et le parcours",
+        nav: "navIntro",
+        directions: [
+          ["observatory", "Observatoire premium", "Une entree sobre et savante : optique, instruments, orbites fines, typographie nette."],
+          ["archive", "Archives du XIXe", "Papier, fiches, tampons et dossiers : l'utilisateur entre dans une enquete historique."],
+          ["lab", "Laboratoire epistemologique", "Interface plus scientifique : modeles, hypotheses, mesures et statut de preuve."],
+          ["manuscript", "Poeme manuscrit", "Le site assume l'oeuvre comme point de depart : vers, papier sombre, lecture guidee."],
+          ["public", "Grande controverse", "Accueil plus dramatique : presse, debat public, fausse planete et verdict final."]
+        ],
+        artifacts: [
+          ["hero-object", "Objet central Vulcain", "Garder un grand visuel Soleil/Mercure/Vulcain des le premier ecran."],
+          ["dense-map", "Carte du parcours", "Afficher concept -> Vulcain -> poeme -> transfert sous forme de 3 cartes."],
+          ["source-strip", "Sources visibles", "Rendre les sources savantes visibles sans ouvrir la modale."],
+          ["artifact-drawer", "Tiroir d'artefacts", "Montrer les preuves/objets que l'utilisateur va manipuler."]
+        ]
+      },
+      association: {
+        label: "Theorie / Histoire",
+        role: "rendre les niveaux d'association plus lisibles, plus denses, moins jeu generique",
+        nav: "navAssoc",
+        directions: [
+          ["lab", "Table de preuve", "Les cartes deviennent des pieces a relier dans un laboratoire d'arguments."],
+          ["observatory", "Salle de calcul", "Un espace Le Verrier : lignes de mesure, colonnes exactes, instruments."],
+          ["archive", "Dossier d'enquete", "Concepts et exemples sont des fiches archivees a apparier."],
+          ["public", "Tribunal scientifique", "Chaque association ressemble a une preuve defendue ou contestee."],
+          ["manuscript", "Atelier de lecture", "Design calme et pedagogique : l'oeuvre reste visible pendant le jeu."]
+        ],
+        artifacts: [
+          ["coach-paper", "Coach en fiche", "Coach clair, papier, separe du plateau de jeu."],
+          ["source-strip", "Sources par carte", "Les cartes rappellent le repere historique ou theorique."],
+          ["artifact-drawer", "Pieces selectionnables", "Ajouter un tiroir avec Mercure, Le Verrier, Newton, Einstein."],
+          ["dense-map", "Mini-carte cognitive", "Afficher ce que l'association prouve dans la progression."]
+        ]
+      },
+      poem: {
+        label: "Poeme",
+        role: "faire sentir la restitution de l'oeuvre, pas seulement un trou a completer",
+        nav: "navPoem",
+        directions: [
+          ["manuscript", "Page vivante", "Le poeme occupe la scene, avec une vraie qualite de lecture."],
+          ["archive", "Fac-simile annote", "Le poeme devient un document annote par l'apprenant."],
+          ["observatory", "Constellation de vers", "Chaque concept complete une constellation logique."],
+          ["lab", "Chaine causale", "Le poeme est visualise comme mecanisme : cause, effet, correction."],
+          ["public", "Recitation scenique", "Version plus orale : rythme, voix, progression dramatique."]
+        ],
+        artifacts: [
+          ["poem-focus", "Page grand format", "Prioriser le texte et reduire les elements autour."],
+          ["coach-paper", "Indice discret", "Un coach court, non intrusif, aide a choisir le prochain maillon."],
+          ["artifact-drawer", "Concepts en jetons", "Les concepts a placer deviennent des jetons manipulables."],
+          ["source-strip", "Lien oeuvre/Vulcain", "Afficher le lien concret de chaque vers avec Vulcain."]
+        ]
+      },
+      video: {
+        label: "Video",
+        role: "transformer la video en synthese critique plutot qu'un simple bouton YouTube",
+        nav: "navVideo",
+        directions: [
+          ["public", "Salle de projection critique", "Cadrage cinema, avertissement IA, questions de visionnage."],
+          ["lab", "Debrief analytique", "La video devient un protocole : observer, noter, verifier."],
+          ["archive", "Visionnage documente", "Transcript, sources et notes sous forme de dossier."],
+          ["observatory", "Table de synthese", "Apres la video, on revient a la carte Mercure/Vulcain/Einstein."],
+          ["manuscript", "Retour a l'oeuvre", "La video sert a relire le poeme et non a le remplacer."]
+        ],
+        artifacts: [
+          ["cinema-notes", "Notes sous la video", "Passer en layout vertical pour lire transcript et questions."],
+          ["coach-paper", "Questions avant visionnage", "Donner 2 questions simples a reperer dans la video."],
+          ["source-strip", "Avertissement + sources", "Afficher clairement IA, source et statut de la video."],
+          ["artifact-drawer", "Moments cles", "Selectionner les moments : theorie, anomalie, controverse, Einstein."]
+        ]
+      },
+      lab: {
+        label: "Laboratoire",
+        role: "rendre le transfert final plus adulte, moins quiz vrai/faux basique",
+        nav: "navLab",
+        directions: [
+          ["lab", "Banc d'essai conceptuel", "Chaque cas est une experience : hypothese, verdict, justification."],
+          ["public", "Commission d'expertise", "L'utilisateur tranche comme un comite scientifique."],
+          ["archive", "Cas historiques classes", "Les situations sont des dossiers a valider ou rejeter."],
+          ["observatory", "Instrument de mesure", "Le jugement devient une mesure de correspondance conceptuelle."],
+          ["manuscript", "Restitution finale", "Le labo prepare directement la phrase de conclusion sur l'oeuvre."]
+        ],
+        artifacts: [
+          ["lab-meter", "Jauge de correspondance", "Remplacer vrai/faux sec par un score de correspondance."],
+          ["coach-paper", "Critere de jugement", "Afficher le critere exact avant de repondre."],
+          ["artifact-drawer", "Historique des cas", "Lister les cas deja juges avec correction courte."],
+          ["source-strip", "Conclusion de restitution", "Toujours relier la reponse finale a l'oeuvre."]
+        ]
+      }
+    };
+
+    const labels = {
+      observatory: "Observatoire premium",
+      archive: "Archives du XIXe",
+      lab: "Laboratoire epistemologique",
+      manuscript: "Poeme manuscrit",
+      public: "Grande controverse"
+    };
+
+    let state = JSON.parse(localStorage.getItem("vulcain-design-proposals") || "null") || {
+      space: "intro",
+      directionBySpace: { intro: "observatory", association: "lab", poem: "manuscript", video: "public", lab: "lab" },
+      artifactsBySpace: { intro: ["hero-object", "dense-map"], association: ["coach-paper"], poem: ["poem-focus"], video: ["cinema-notes"], lab: ["lab-meter"] }
+    };
+
+    const spaceTabs = document.querySelector("#spaceTabs");
+    const directionList = document.querySelector("#directionList");
+    const artifactList = document.querySelector("#artifactList");
+    const screen = document.querySelector("#screen");
+    const mock = document.querySelector("#mock");
+    const previewTitle = document.querySelector("#previewTitle");
+    const previewDesc = document.querySelector("#previewDesc");
+    const summary = document.querySelector("#summary");
+    const toast = document.querySelector("#toast");
+
+    function save() {
+      localStorage.setItem("vulcain-design-proposals", JSON.stringify(state));
+    }
+
+    function renderControls() {
+      spaceTabs.innerHTML = "";
+      Object.entries(spaces).forEach(([id, space]) => {
+        const btn = document.createElement("button");
+        btn.className = "tab" + (state.space === id ? " active" : "");
+        btn.type = "button";
+        btn.innerHTML = `<strong>${space.label}</strong><small>${space.role}</small>`;
+        btn.addEventListener("click", () => {
+          state.space = id;
+          save();
+          render();
+        });
+        spaceTabs.appendChild(btn);
+      });
+
+      const current = spaces[state.space];
+      directionList.innerHTML = "";
+      current.directions.forEach(([id, title, desc], index) => {
+        const btn = document.createElement("button");
+        btn.className = "direction" + (state.directionBySpace[state.space] === id ? " active" : "");
+        btn.type = "button";
+        btn.innerHTML = `<div class="choice-row"><strong>${index + 1}. ${title}</strong><span class="chip">${id}</span></div><small>${desc}</small>`;
+        btn.addEventListener("click", () => {
+          state.directionBySpace[state.space] = id;
+          save();
+          render();
+        });
+        directionList.appendChild(btn);
+      });
+
+      artifactList.innerHTML = "";
+      current.artifacts.forEach(([id, title, desc]) => {
+        const selected = (state.artifactsBySpace[state.space] || []).includes(id);
+        const label = document.createElement("label");
+        label.className = "artifact";
+        label.innerHTML = `<input type="checkbox" ${selected ? "checked" : ""}><span><strong>${title}</strong><small>${desc}</small></span>`;
+        label.querySelector("input").addEventListener("change", e => {
+          const list = new Set(state.artifactsBySpace[state.space] || []);
+          e.target.checked ? list.add(id) : list.delete(id);
+          state.artifactsBySpace[state.space] = [...list];
+          save();
+          render();
+        });
+        artifactList.appendChild(label);
+      });
+    }
+
+    function activeNav() {
+      ["navIntro","navAssoc","navPoem","navVideo","navLab"].forEach(id => document.querySelector("#" + id).classList.remove("on"));
+      document.querySelector("#" + spaces[state.space].nav).classList.add("on");
+    }
+
+    function artifactDrawer() {
+      return `
+        <section class="artifact-drawer">
+          <article class="artifact-card"><strong>Mercure</strong><p>Les 43 secondes d'arc qui mettent Newton en tension.</p></article>
+          <article class="artifact-card"><strong>Le Verrier</strong><p>Autorite, calcul et analogie avec Neptune.</p></article>
+          <article class="artifact-card"><strong>Vulcain</strong><p>Hypothese elegante, jamais confirmee.</p></article>
+          <article class="artifact-card"><strong>Einstein</strong><p>Nouvelle theorie qui explique l'anomalie.</p></article>
+        </section>`;
+    }
+
+    function renderMock() {
+      const space = state.space;
+      if (space === "intro") {
+        return `
+          <section class="hero">
+            <div>
+              <div class="kicker">Vulgariser une oeuvre par l'enquete</div>
+              <h4>La Theorie que Pierre a batie</h4>
+              <p>Comprendre comment une theorie scientifique tient, vacille, puis se reconstruit a travers l'affaire de la planete Vulcain.</p>
+              <button class="cta" type="button">Commencer l'enquete</button>
+            </div>
+            <div class="object" aria-label="Schema visuel Soleil Mercure Vulcain"><span class="orbit"></span><span class="sun"></span><span class="mercury"></span></div>
+          </section>
+          <section class="cards">
+            <article class="mini"><strong>1. Concept</strong><p>Theorie, anomalie, facteur oublie, preuve.</p></article>
+            <article class="mini"><strong>2. Vulcain</strong><p>Mercure resiste aux calculs de Newton.</p></article>
+            <article class="mini"><strong>3. Restitution</strong><p>Le poeme devient une chaine logique claire.</p></article>
+          </section>
+          ${artifactDrawer()}`;
+      }
+      if (space === "association") {
+        return `
+          <section class="association">
+            <aside class="coach-stack">
+              <article class="coach"><strong>Coach contextuel</strong><p>Choisis le role du concept : preuve, anomalie, autorite ou changement de cadre.</p></article>
+              <article class="coach"><strong>Carte cognitive</strong><p>Concept abstrait -> cas Vulcain -> phrase de l'oeuvre.</p></article>
+            </aside>
+            <section class="game-grid">
+              <div class="col">
+                <h5>Concepts</h5>
+                <article class="game-card selected"><strong>La Theorie</strong><p>Un cadre coherent soutenu par des preuves.</p></article>
+                <article class="game-card"><strong>L'Erreur de signe</strong><p>Un decalage minuscule mine le modele.</p></article>
+                <article class="game-card"><strong>Le facteur oublie</strong><p>Une loi absente rend le calcul incomplet.</p></article>
+              </div>
+              <div class="col">
+                <h5>Definitions / exemples</h5>
+                <article class="game-card good"><strong>La mecanique de Newton</strong><p>Le cadre dominant pour predire les planetes.</p></article>
+                <article class="game-card"><strong>Les 43 secondes de Mercure</strong><p>Le signe que quelque chose ne colle pas.</p></article>
+                <article class="game-card"><strong>La relativite generale</strong><p>Le cadre qui manquait a l'epoque.</p></article>
+              </div>
+            </section>
+          </section>
+          ${artifactDrawer()}`;
+      }
+      if (space === "poem") {
+        return `
+          <section class="poem-layout">
+            <article class="poem-page">
+              <div>Et voici <span class="blank">?</span><br>qui mine<br>la Theorie que Pierre a batie</div>
+            </article>
+            <aside class="coach-stack">
+              <article class="coach"><strong>Prochain maillon</strong><p>Cherche ce qui fragilise le modele sans encore le remplacer.</p></article>
+              <div class="deck"><span>L'erreur de signe</span><span>Le facteur oublie</span><span>L'expert reconnu</span><span>La nouvelle theorie</span></div>
+            </aside>
+          </section>
+          ${artifactDrawer()}`;
+      }
+      if (space === "video") {
+        return `
+          <section class="video-layout">
+            <article class="video-card main">
+              <div><div class="play">▶</div><strong>Synthese video : le cycle de la science</strong><p>Regarder, relever les moments cles, puis confronter avec les sources.</p></div>
+            </article>
+            <aside class="coach-stack">
+              <article class="coach"><strong>Avant de voir</strong><p>Repere la theorie, l'anomalie, l'hypothese Vulcain et le changement Einstein.</p></article>
+              <article class="coach"><strong>Statut critique</strong><p>Video generee par IA : elle aide a synthetiser, mais les sources restent prioritaires.</p></article>
+            </aside>
+          </section>
+          ${artifactDrawer()}`;
+      }
+      return `
+        <section class="lab-layout">
+          <article class="lab-card big">
+            <strong>Le facteur oublie</strong>
+            <p>Semmelweis montre que se laver les mains sauve des vies, mais il est rejete parce que les microbes ne sont pas encore connus.</p>
+            <div class="decision"><button class="no" type="button">Ne correspond pas</button><button class="yes" type="button">Correspond</button></div>
+          </article>
+          <aside class="coach-stack">
+            <article class="coach"><strong>Critere</strong><p>La situation doit montrer une variable absente du modele dominant.</p></article>
+            <article class="coach"><strong>Restitution</strong><p>Dans Vulcain, la variable absente est la relativite pres du Soleil.</p></article>
+          </aside>
+        </section>
+        ${artifactDrawer()}`;
+    }
+
+    function updateSummary() {
+      const lines = Object.entries(spaces).map(([id, space]) => {
+        const direction = state.directionBySpace[id];
+        const artifacts = state.artifactsBySpace[id] || [];
+        const artifactNames = artifacts.map(a => (space.artifacts.find(x => x[0] === a) || [a, a])[1]).join(", ") || "aucun artefact specifique";
+        return `- ${space.label}: direction "${labels[direction] || direction}" ; artefacts: ${artifactNames}.`;
+      }).join("\n");
+
+      const current = spaces[state.space];
+      summary.value = `Choix de design pour Le Mystere Vulcain\n\n${lines}\n\nEspace actuellement teste: ${current.label}\nRole de cet espace: ${current.role}\n\nConsignes de codage:\n- Garder la structure React existante par niveaux.\n- Implementer les styles par composants reutilisables: AppShell, LevelSurface, CoachPanel, EvidenceCard, ArtifactDrawer.\n- Eviter le rendu amateur actuel: moins de cartes identiques, moins de glow bleu/violet, plus de matiere visuelle propre a chaque espace.\n- Les artefacts selectionnes doivent etre de vrais elements interactifs ou persistants, pas de simples decorations.\n- Toujours relier l'oeuvre, Vulcain et la demarche epistemologique dans les zones de guidage.`;
+    }
+
+    function render() {
+      renderControls();
+      const direction = state.directionBySpace[state.space];
+      const artifacts = state.artifactsBySpace[state.space] || [];
+      screen.className = "screen dir-" + direction;
+      screen.dataset.artifacts = artifacts.join(" ");
+      mock.innerHTML = renderMock();
+      activeNav();
+
+      const current = spaces[state.space];
+      const dir = current.directions.find(d => d[0] === direction);
+      previewTitle.textContent = `${current.label} - ${dir[1]}`;
+      previewDesc.textContent = dir[2] + " Role: " + current.role + ".";
+      document.querySelector("#bottomText").textContent = current.role;
+      document.querySelector("#syncLabel").textContent = state.space === "intro" ? "ENTREE" : state.space === "lab" ? "TRANSFERT" : "SYNC: 44%";
+      updateSummary();
+    }
+
+    async function copySummary() {
+      try {
+        await navigator.clipboard.writeText(summary.value);
+        toast.textContent = "Choix copie.";
+      } catch {
+        summary.select();
+        document.execCommand("copy");
+        toast.textContent = "Choix selectionne.";
+      }
+      setTimeout(() => toast.textContent = "", 2400);
+    }
+
+    document.querySelector("#resetBtn").addEventListener("click", () => {
+      localStorage.removeItem("vulcain-design-proposals");
+      location.reload();
+    });
+    document.querySelector("#copyBtn").addEventListener("click", copySummary);
+    document.querySelector("#copyBtn2").addEventListener("click", copySummary);
+    document.querySelector("#downloadBtn").addEventListener("click", () => {
+      const blob = new Blob([summary.value], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "choix-design-vulcain.txt";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    render();
+  </script>
+</body>
+</html>

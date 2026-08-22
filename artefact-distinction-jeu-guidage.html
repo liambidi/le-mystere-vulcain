@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Le Mystere Vulcain - tests visuels jeu / guidage</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #050914;
+      --panel: #0d1726;
+      --panel2: #142338;
+      --ink: #f8fafc;
+      --muted: #b8c6d8;
+      --line: rgba(255,255,255,.13);
+      --blue: #4fc3f7;
+      --gold: #f5c85b;
+      --green: #74d99f;
+      --paper: #f3ead9;
+      --paper-ink: #20222a;
+      font-family: Candara, "Aptos", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        linear-gradient(130deg, rgba(79,195,247,.14), transparent 32rem),
+        linear-gradient(230deg, rgba(245,200,91,.1), transparent 28rem),
+        var(--bg);
+    }
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(79,195,247,.45);
+      outline-offset: 3px;
+    }
+    .page { width: min(1500px, calc(100vw - 28px)); margin: 0 auto; padding: 24px 0 44px; }
+    .top { display: flex; justify-content: space-between; gap: 18px; align-items: flex-start; margin-bottom: 18px; }
+    h1 { margin: 0; font-size: clamp(1.45rem, 2.7vw, 2.55rem); line-height: 1.06; }
+    .top p, .summary p { color: var(--muted); line-height: 1.45; max-width: 82ch; }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; justify-content: flex-end; }
+    .btn {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,.065);
+      color: var(--ink);
+      padding: 10px 13px;
+      font-weight: 850;
+    }
+    .btn:hover { background: rgba(255,255,255,.1); }
+    .btn.primary { background: var(--ink); color: #09111e; border-color: transparent; }
+    .workspace { display: grid; grid-template-columns: 390px minmax(0,1fr); gap: 18px; align-items: start; }
+    .panel, .preview, .summary {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(9,17,29,.9);
+      box-shadow: 0 22px 80px rgba(0,0,0,.42);
+    }
+    .panel { position: sticky; top: 14px; max-height: calc(100vh - 28px); overflow: auto; padding: 16px; }
+    .panel h2, .summary h2 { margin: 0; color: var(--gold); text-transform: uppercase; letter-spacing: .08em; font-size: 1rem; }
+    .panel-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
+    .count { background: var(--gold); color: #111827; border-radius: 999px; padding: 6px 10px; font-weight: 950; white-space: nowrap; }
+    .presets, .filters { display: grid; gap: 8px; }
+    .presets { grid-template-columns: 1fr 1fr; margin: 14px 0; }
+    .filters { grid-template-columns: repeat(3,1fr); margin-bottom: 14px; }
+    .preset, .filter {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255,255,255,.055);
+      color: var(--ink);
+      padding: 10px;
+      font-weight: 850;
+    }
+    .filter { text-align: center; color: var(--muted); font-size: .84rem; }
+    .filter.active, .preset:hover, .filter:hover { background: rgba(79,195,247,.13); border-color: rgba(79,195,247,.48); color: #e9f9ff; }
+    .option-list { display: grid; gap: 9px; }
+    .option {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.045);
+    }
+    .option:hover { border-color: rgba(79,195,247,.38); background: rgba(255,255,255,.07); }
+    .option input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--blue); }
+    .option strong { display: block; line-height: 1.2; }
+    .option small { display: block; color: var(--muted); margin-top: 5px; line-height: 1.38; }
+    .tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+    .tag { border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.07); color: #d7e6f5; border-radius: 999px; padding: 3px 7px; font-size: .7rem; font-weight: 850; }
+    .stage { display: grid; gap: 18px; min-width: 0; }
+    .preview-head { display: flex; justify-content: space-between; gap: 16px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+    .preview-head h2 { margin: 0; font-size: 1.1rem; }
+    .screen { padding: 18px; min-height: 710px; background: #07101c; }
+    .app-frame { position: relative; min-height: 680px; border: 1px solid rgba(255,255,255,.14); border-radius: 22px; overflow: hidden; background: linear-gradient(145deg, rgba(16,29,48,.96), rgba(5,10,18,.98)); }
+    .app-top { display: grid; grid-template-columns: 150px 1fr 150px; gap: 12px; align-items: start; padding: 16px; }
+    .icons { display: flex; gap: 8px; }
+    .icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06); color: var(--blue); font-weight: 950; }
+    .title { text-align: center; }
+    .title h3 { margin: 0; text-transform: uppercase; letter-spacing: .1em; font-size: 1.55rem; }
+    .nav { display: flex; justify-content: center; gap: 7px; flex-wrap: wrap; margin-top: 14px; padding: 6px; border: 1px solid rgba(255,255,255,.07); border-radius: 16px; background: rgba(0,0,0,.22); }
+    .nav span { color: #a8b4c5; padding: 8px 10px; border-radius: 12px; font-size: .8rem; font-weight: 850; }
+    .nav .on { color: #fff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.12); }
+    .level-wrap { display: grid; gap: 14px; padding: 6px 20px 84px; }
+    .guidance-stack { display: grid; gap: 10px; position: relative; z-index: 4; }
+    .guide-block { display: block; border: 1px solid rgba(255,255,255,.12); border-radius: 16px; background: rgba(22,34,52,.84); padding: 14px; }
+    .guide-block h4 { margin: 0; font-size: .92rem; text-transform: uppercase; letter-spacing: .08em; color: var(--gold); }
+    .guide-block p { margin: 6px 0 0; color: #cbd8e9; line-height: 1.42; font-size: .93rem; }
+    .game-area { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 72px; padding-top: 8px; }
+    .column h4 { margin: 0 0 12px; color: var(--blue); text-transform: uppercase; letter-spacing: .08em; font-size: .88rem; }
+    .column:last-child h4 { color: var(--gold); }
+    .game-card { border: 1px solid rgba(255,255,255,.14); border-radius: 16px; background: rgba(23,35,54,.75); padding: 15px; margin-bottom: 12px; min-height: 95px; }
+    .game-card.selected { border-color: rgba(79,195,247,.7); background: rgba(79,195,247,.12); transform: translateX(3px); }
+    .game-card.good { border-color: rgba(116,217,159,.45); background: rgba(116,217,159,.1); }
+    .game-card strong { display: block; margin-bottom: 7px; color: #fff; }
+    .game-card p { margin: 0; color: #c4d2e5; line-height: 1.4; font-size: .92rem; }
+    .vulcain-link { display: none; margin-top: 9px; color: #ffe6a6; font-size: .78rem; font-weight: 850; }
+    .bottom { position: absolute; left: 0; right: 0; bottom: 0; border-top: 1px solid rgba(255,255,255,.1); background: rgba(8,14,25,.92); padding: 13px 18px; display: flex; justify-content: space-between; gap: 16px; color: #bac8da; }
+    .bar { width: min(330px,42vw); height: 10px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; }
+    .bar span { display: block; width: 42%; height: 100%; background: var(--blue); }
+    .summary { padding: 16px; }
+    textarea { margin-top: 12px; width: 100%; min-height: 170px; border: 1px solid var(--line); border-radius: 14px; background: rgba(0,0,0,.28); color: var(--ink); padding: 13px; line-height: 1.48; resize: vertical; }
+    .toast { min-height: 22px; margin-top: 10px; color: var(--green); font-weight: 850; }
+
+    .preview[data-on~="split-layout"] .level-wrap { grid-template-columns: 300px minmax(0,1fr); align-items: start; }
+    .preview[data-on~="split-layout"] .game-area { grid-column: 2; grid-row: 1 / span 2; padding: 14px; border-radius: 20px; background: rgba(3,8,16,.38); border: 1px solid rgba(255,255,255,.08); }
+    .preview[data-on~="zone-labels"] .game-area:before { content: "ESPACE DE JEU"; position: absolute; top: -10px; left: 16px; background: #07101c; color: var(--blue); padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(79,195,247,.3); font-size: .7rem; font-weight: 950; letter-spacing: .08em; }
+    .preview[data-on~="zone-labels"] .guidance-stack:before { content: "GUIDAGE"; display: inline-block; color: var(--gold); padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(245,200,91,.3); font-size: .7rem; font-weight: 950; letter-spacing: .08em; }
+    .preview[data-on~="coach-paper"] .guide-block { background: var(--paper); color: var(--paper-ink); border-color: rgba(32,34,42,.2); }
+    .preview[data-on~="coach-paper"] .guide-block h4 { color: #7b4f12; }
+    .preview[data-on~="coach-paper"] .guide-block p { color: #625848; }
+    .preview[data-on~="game-cockpit"] .game-area { border-radius: 22px; background: linear-gradient(180deg, rgba(8,16,29,.95), rgba(4,8,15,.98)); border: 1px solid rgba(79,195,247,.18); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 20px 52px rgba(0,0,0,.3); padding: 16px; }
+    .preview[data-on~="game-cockpit"] .game-card { background: rgba(17,31,50,.9); border-color: rgba(79,195,247,.18); }
+    .preview[data-on~="vulcain-strip"] .vulcain-link { display: block; }
+    .preview[data-on~="compact-coach"] .guide-block { padding: 10px 12px; border-radius: 12px; }
+    .preview[data-on~="compact-coach"] .guide-block p { font-size: .84rem; }
+    .preview[data-on~="quiet-bg"] .app-frame { background: #08111e; }
+    .preview[data-on~="game-cards-sharp"] .game-card { border-radius: 10px; background: #101a2b; border-color: rgba(255,255,255,.18); }
+    .preview[data-on~="source-aside"] .source { background: #16251e; border-color: rgba(116,217,159,.26); }
+    .preview[data-on~="status-bottom"] .bottom:after { content: "Maitrise : definir > appliquer a Vulcain > restituer"; color: #d8e8f7; font-size: .82rem; }
+    .preview[data-on~="left-rail"] .level-wrap { grid-template-columns: 78px 1fr; }
+    .preview[data-on~="left-rail"] .guidance-stack { grid-column: 1 / -1; margin-left: 92px; }
+    .preview[data-on~="left-rail"] .game-area { grid-column: 2; }
+    .preview[data-on~="left-rail"] .app-frame:after { content: "GUIDE\\A JEU\\A TRACE"; white-space: pre; position: absolute; left: 18px; top: 142px; color: #d6e8f8; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 12px 10px; font-weight: 950; font-size: .72rem; line-height: 2.4; letter-spacing: .08em; }
+    .preview[data-on~="coach-blue"] .coach { background: #10233a; border-color: rgba(79,195,247,.34); }
+    .preview[data-on~="sources-muted"] .source { opacity: .78; }
+    .preview[data-on~="no-glass-guide"] .guide-block { backdrop-filter: none; background: #182230; }
+    .preview[data-on~="no-glass-guide"][data-on~="coach-paper"] .guide-block { background: var(--paper); }
+
+    @media (max-width: 1100px) {
+      .workspace, .app-top, .preview[data-on~="split-layout"] .level-wrap, .preview[data-on~="left-rail"] .level-wrap { grid-template-columns: 1fr; }
+      .panel { position: static; max-height: none; }
+      .game-area, .preview[data-on~="split-layout"] .game-area, .preview[data-on~="left-rail"] .game-area { grid-template-columns: 1fr; grid-column: auto; }
+      .preview[data-on~="left-rail"] .guidance-stack { margin-left: 0; }
+      .preview[data-on~="left-rail"] .app-frame:after { display: none; }
+      .title { text-align: left; }
+    }
+    @media (max-width: 720px) {
+      .page { width: min(100% - 18px,1500px); padding-top: 12px; }
+      .top, .preview-head { flex-direction: column; }
+      .actions { justify-content: flex-start; }
+      .presets, .filters { grid-template-columns: 1fr; }
+      .screen { padding: 10px; }
+      .bottom { position: static; flex-direction: column; align-items: flex-start; }
+      .bar { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="top">
+      <div>
+        <h1>Tester la distinction visuelle jeu / guidage</h1>
+        <p>Cette page sert à choisir comment séparer visuellement l’espace de jeu et ce qui l’accompagne en amont : coach, liens Vulcain, sources et progression. Le contrat d’apprentissage n’est volontairement pas proposé.</p>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button" id="recommended">Noyau recommandé</button>
+        <button class="btn" type="button" id="clear">Tout décocher</button>
+        <a class="btn primary" href="#resume">Résumé</a>
+      </div>
+    </header>
+
+    <section class="workspace">
+      <aside class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Options visuelles</h2>
+            <p>Teste les combinaisons qui rendent le jeu plus immersif et les aides plus lisibles.</p>
+          </div>
+          <span class="count" id="count">0/14</span>
+        </div>
+        <div class="presets">
+          <button class="preset" type="button" data-preset="clean">Séparation nette</button>
+          <button class="preset" type="button" data-preset="paper">Coach fiche</button>
+          <button class="preset" type="button" data-preset="cockpit">Jeu cockpit</button>
+          <button class="preset" type="button" data-preset="all">Tout tester</button>
+        </div>
+        <div class="filters">
+          <button class="filter active" type="button" data-filter="all">Tout</button>
+          <button class="filter" type="button" data-filter="structure">Structure</button>
+          <button class="filter" type="button" data-filter="matiere">Matière</button>
+          <button class="filter" type="button" data-filter="signal">Signal</button>
+        </div>
+        <div class="option-list" id="options"></div>
+      </aside>
+
+      <section class="stage">
+        <section class="preview" id="preview" data-on="">
+          <div class="preview-head">
+            <div>
+              <h2>Prévisualisation</h2>
+              <p>Un niveau type avec coach et sources au-dessus, puis cartes de jeu en dessous.</p>
+            </div>
+          </div>
+          <div class="screen">
+            <div class="app-frame">
+              <header class="app-top">
+                <div class="icons"><div class="icon">⌂</div><div class="icon">□</div><div class="icon">≡</div></div>
+                <div class="title">
+                  <h3>Le Mystere Vulcain</h3>
+                  <div class="nav"><span class="on">Niv 1 : Théorie</span><span>Niv 2 : Histoire</span><span>Niv 3 : Poème</span><span>Niv 4 : Vidéo</span><span>Niv 5 : Labo</span></div>
+                </div>
+                <div></div>
+              </header>
+
+              <div class="level-wrap">
+                <div class="guidance-stack">
+                  <section class="guide-block coach">
+                    <h4>Coach contextuel</h4>
+                    <p>Choisissez d'abord le concept, puis cherchez la définition qui joue le même rôle dans la construction d'une théorie.</p>
+                  </section>
+                  <section class="guide-block source">
+                    <h4>Sources et repères</h4>
+                    <p>Les liens avec Vulcain signalent où l’œuvre devient concrète : Mercure, Le Verrier, l’hypothèse Vulcain, Einstein.</p>
+                  </section>
+                </div>
+
+                <section class="game-area">
+                  <div class="column">
+                    <h4>Concepts</h4>
+                    <article class="game-card selected"><strong>La Théorie</strong><p>Un cadre cohérent soutenu par des preuves.</p><div class="vulcain-link">Vulcain : Newton comme théorie de départ</div></article>
+                    <article class="game-card"><strong>L’Erreur de signe</strong><p>Un décalage minuscule qui met le modèle en difficulté.</p><div class="vulcain-link">Vulcain : Mercure ne colle pas aux calculs</div></article>
+                    <article class="game-card"><strong>Le facteur oublié</strong><p>Une variable absente du modèle : ici, la relativité.</p><div class="vulcain-link">Vulcain : la relativité manque encore</div></article>
+                  </div>
+                  <div class="column">
+                    <h4>Définitions scientifiques</h4>
+                    <article class="game-card good"><strong>Le plus haut degré de certitude</strong><p>Un ensemble de lois et de notions appuyé par des preuves expérimentales.</p><div class="vulcain-link">Lien : la mécanique newtonienne</div></article>
+                    <article class="game-card"><strong>Le biais de modèle</strong><p>Une loi ou variable non prise en compte rend le calcul incomplet.</p><div class="vulcain-link">Lien : le facteur ignoré près du Soleil</div></article>
+                    <article class="game-card"><strong>L’analogie séduisante</strong><p>Raisonner par ressemblance sans preuve suffisante.</p><div class="vulcain-link">Lien : Neptune sert de précédent</div></article>
+                  </div>
+                </section>
+              </div>
+
+              <footer class="bottom"><div><strong>SYNC: 42%</strong> · définir puis rattacher à Vulcain</div><div class="bar"><span></span></div></footer>
+            </div>
+          </div>
+        </section>
+
+        <section class="summary" id="resume">
+          <h2>Résumé à me renvoyer</h2>
+          <p>Copie ce résumé après avoir coché les options souhaitées.</p>
+          <textarea id="summary" readonly></textarea>
+          <div class="actions" style="justify-content:flex-start;margin-top:10px;">
+            <button class="btn primary" type="button" id="copy">Copier</button>
+            <button class="btn" type="button" id="download">Télécharger .txt</button>
+          </div>
+          <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const improvements = [
+      ["split-layout", "Séparation en deux zones", "Mettre le guidage dans une zone distincte et le jeu dans son propre espace.", "structure", "global", "fort"],
+      ["zone-labels", "Libellés de zone", "Nommer clairement GUIDAGE et ESPACE DE JEU.", "signal", "global", "fort"],
+      ["coach-paper", "Coach en fiche claire", "Donner au coach une matière de fiche pédagogique, différente du jeu.", "matiere", "coach", "fort"],
+      ["game-cockpit", "Jeu en cockpit sombre", "Renforcer l'immersion des cartes de jeu dans une surface sombre.", "matiere", "jeu", "fort"],
+      ["vulcain-strip", "Liens Vulcain dans les cartes", "Afficher les liens Vulcain sous forme de micro-ligne dans les cartes.", "signal", "cartes", "fort"],
+      ["compact-coach", "Coach plus compact", "Réduire la hauteur des aides pour préserver la place du jeu.", "structure", "coach", "moyen"],
+      ["quiet-bg", "Fond plus calme", "Diminuer le bruit visuel global pour mieux distinguer les surfaces.", "matiere", "global", "moyen"],
+      ["game-cards-sharp", "Cartes de jeu plus nettes", "Rendre les cartes plus interactives et moins similaires aux blocs pédagogiques.", "matiere", "jeu", "moyen"],
+      ["source-aside", "Sources en bloc secondaire", "Différencier les sources du coach par une couleur plus discrète.", "signal", "sources", "moyen"],
+      ["status-bottom", "Progression en barre basse", "Déplacer la progression dans le footer plutôt qu’en bloc d’amont.", "structure", "progression", "moyen"],
+      ["left-rail", "Rail cognitif latéral", "Ajouter un repère vertical Guide / Jeu / Trace.", "structure", "global", "moyen"],
+      ["coach-blue", "Coach bleu froid", "Coder le coach comme aide immédiate, distincte des sources.", "signal", "coach", "moyen"],
+      ["sources-muted", "Sources atténuées", "Faire passer les sources au second plan visuel.", "signal", "sources", "faible"],
+      ["no-glass-guide", "Guidage sans glassmorphism", "Retirer l’effet verre des aides pour éviter qu’elles ressemblent au jeu.", "matiere", "guidage", "moyen"]
+    ];
+    const presets = {
+      clean: ["split-layout","zone-labels","vulcain-strip","compact-coach","quiet-bg","status-bottom"],
+      paper: ["split-layout","coach-paper","vulcain-strip","source-aside","sources-muted","no-glass-guide"],
+      cockpit: ["split-layout","game-cockpit","game-cards-sharp","vulcain-strip","coach-blue","status-bottom"],
+      all: improvements.map(i => i[0])
+    };
+    const selected = new Set(JSON.parse(localStorage.getItem("vulcain-distinction-sans-contrat") || "[]"));
+    const options = document.querySelector("#options");
+    const preview = document.querySelector("#preview");
+    const count = document.querySelector("#count");
+    const summary = document.querySelector("#summary");
+    const toast = document.querySelector("#toast");
+    let filter = "all";
+    function renderOptions() {
+      options.innerHTML = "";
+      improvements.filter(i => filter === "all" || i[3] === filter).forEach(i => {
+        const label = document.createElement("label");
+        label.className = "option";
+        label.innerHTML = `<input type="checkbox" value="${i[0]}" ${selected.has(i[0]) ? "checked" : ""}><span><strong>${i[1]}</strong><small>${i[2]}</small><span class="tags"><span class="tag">${i[3]}</span><span class="tag">${i[4]}</span><span class="tag">priorité ${i[5]}</span></span></span>`;
+        label.querySelector("input").addEventListener("change", e => {
+          e.target.checked ? selected.add(i[0]) : selected.delete(i[0]);
+          update();
+        });
+        options.appendChild(label);
+      });
+    }
+    function update() {
+      const ids = [...selected];
+      localStorage.setItem("vulcain-distinction-sans-contrat", JSON.stringify(ids));
+      preview.dataset.on = ids.join(" ");
+      count.textContent = `${ids.length}/14`;
+      const lines = ids.length ? ids.map((id, index) => {
+        const i = improvements.find(x => x[0] === id);
+        return `${index + 1}. ${i[1]} - ${i[2]} [zone: ${i[4]}, priorité: ${i[5]}]`;
+      }).join("\n") : "Aucune option sélectionnée.";
+      summary.value = `Je veux tester ces modifications visuelles sans réintroduire le contrat d’apprentissage :\n\n${lines}\n\nObjectif : distinguer clairement l’espace de jeu du coach, des liens avec Vulcain, des sources et de la progression. Le niveau 3 doit rester centré sur le poème, avec seulement un coach léger et les liens Vulcain dans les petits blocs.`;
+      renderOptions();
+    }
+    document.querySelectorAll(".filter").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".filter").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      filter = btn.dataset.filter;
+      renderOptions();
+    }));
+    document.querySelectorAll(".preset").forEach(btn => btn.addEventListener("click", () => {
+      selected.clear();
+      presets[btn.dataset.preset].forEach(id => selected.add(id));
+      update();
+    }));
+    document.querySelector("#recommended").addEventListener("click", () => {
+      selected.clear();
+      presets.clean.forEach(id => selected.add(id));
+      update();
+    });
+    document.querySelector("#clear").addEventListener("click", () => { selected.clear(); update(); });
+    document.querySelector("#copy").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(summary.value); toast.textContent = "Résumé copié."; }
+      catch { summary.select(); document.execCommand("copy"); toast.textContent = "Résumé sélectionné."; }
+      setTimeout(() => toast.textContent = "", 2500);
+    });
+    document.querySelector("#download").addEventListener("click", () => {
+      const blob = new Blob([summary.value], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "choix-distinction-jeu-guidage-sans-contrat.txt";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    });
+    renderOptions();
+    update();
+  </script>
+</body>
+</html>
