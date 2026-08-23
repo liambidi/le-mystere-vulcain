@@ -152,6 +152,130 @@
         font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
       }
 
+      /* --- Depliant "En savoir plus" ---------------------------------------
+         L'accueil deroulait trois blocs longs sous le bouton COMMENCER
+         L'AVENTURE : il fallait faire defiler quatre ecrans avant d'atteindre
+         la signature. Les trois blocs vivent maintenant derriere un seul
+         declencheur, replie au chargement. Le pied de page, lui, reste visible.
+
+         La hauteur s'anime par grid-template-rows, de 0fr a 1fr. C'est la
+         seule facon d'animer une hauteur automatique sans la mesurer en
+         JavaScript, et elle degrade proprement : privee de transition par la
+         regle prefers-reduced-motion plus haut, elle ouvre d'un coup, ce qui
+         est exactement le comportement voulu dans ce cas. */
+
+      .depliant-barre {
+        display: flex;
+        align-items: center;
+        gap: clamp(12px, 4vw, 28px);
+        width: 100%;
+      }
+      .depliant-barre::before,
+      .depliant-barre::after {
+        content: '';
+        flex: 1 1 0;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.18),
+          transparent
+        );
+      }
+
+      .depliant-declencheur {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 26px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(30, 41, 59, 0.6);
+        backdrop-filter: blur(4px);
+        color: #cbd5e1;
+        white-space: nowrap;
+        transition: border-color 0.25s ease, color 0.25s ease,
+          box-shadow 0.25s ease, transform 0.25s ease;
+      }
+      .depliant-declencheur:hover {
+        border-color: rgba(56, 189, 248, 0.55);
+        color: #e2e8f0;
+        box-shadow: 0 0 24px rgba(56, 189, 248, 0.14);
+        transform: translateY(-1px);
+      }
+      .depliant-declencheur .libelle {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+      }
+      /* Annoncer ce qu'il y a derriere : un "En savoir plus" aveugle ne dit
+         pas s'il cache une ligne ou quatre ecrans. */
+      .depliant-declencheur .sommaire {
+        font-family: ui-monospace, 'Cascadia Code', monospace;
+        font-size: 0.62rem;
+        letter-spacing: 0.06em;
+        color: #64748b;
+        padding-left: 12px;
+        border-left: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .depliant-chevron {
+        transition: transform 0.42s cubic-bezier(0.22, 0.61, 0.36, 1);
+      }
+      .depliant-declencheur[aria-expanded='true'] .depliant-chevron {
+        transform: rotate(180deg);
+      }
+
+      .depliant-panneau {
+        display: grid;
+        grid-template-rows: 0fr;
+        width: 100%;
+        transition: grid-template-rows 0.55s cubic-bezier(0.22, 0.61, 0.36, 1);
+      }
+      .depliant-panneau[data-ouvert='oui'] {
+        grid-template-rows: 1fr;
+      }
+      /* overflow et min-height sur l'enfant direct de la grille : sans les
+         deux, la ligne a 0fr ne comprime rien du tout. */
+      .depliant-voile {
+        overflow: hidden;
+        min-height: 0;
+        opacity: 0;
+        transform: translateY(-10px);
+        transition: opacity 0.38s ease,
+          transform 0.48s cubic-bezier(0.22, 0.61, 0.36, 1);
+      }
+      .depliant-panneau[data-ouvert='oui'] .depliant-voile {
+        opacity: 1;
+        transform: none;
+        transition-delay: 0.1s;
+      }
+
+      .depliant-repli {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 22px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: #94a3b8;
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        transition: border-color 0.25s ease, color 0.25s ease;
+      }
+      .depliant-repli:hover {
+        border-color: rgba(255, 255, 255, 0.3);
+        color: #e2e8f0;
+      }
+
+      @media (max-width: 640px) {
+        .depliant-declencheur .sommaire {
+          display: none;
+        }
+      }
+
       /* --- Frise de progression des niveaux -------------------------------- */
       .frise { position: relative; }
       .frise::before {

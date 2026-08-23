@@ -208,7 +208,11 @@ export default function App() {
       // style coupe alors toutes les animations d'un coup, au lieu de compter
       // sur chaque composant pour retirer les siennes.
       data-calme={calmMode ? 'oui' : 'non'}
-      className="min-h-screen bg-space-900 text-white selection:bg-space-accent selection:text-space-900 overflow-hidden relative font-sans"
+      // Le fond reprend la teinte du decor ci-dessous. Le decor est en position
+      // fixe, donc il ne peint que la fenetre : des que la page depasse une
+      // hauteur d'ecran, le reste retombait sur un bg-space-900 plus clair et
+      // une bande nette apparaissait. Visible sous le pied de page.
+      className="min-h-screen bg-[#0b1017] text-white selection:bg-space-accent selection:text-space-900 overflow-hidden relative font-sans"
     >
       
       {/* MODALS */}
