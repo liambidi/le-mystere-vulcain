@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { useState } from 'react';
 import { LEVEL_4_VIDEO_URL, LEVEL_4_TRANSCRIPT, LEVEL_INSTRUCTIONS, LEVEL_PEDAGOGY } from '../constants';
-import { CheckCircle, Bot, Globe, Sparkles, ScrollText, AlertTriangle, Play, PlayCircle, Info } from 'lucide-react';
+import { ArrowRight, Bot, Globe, Sparkles, ScrollText, AlertTriangle, Play, PlayCircle, Info } from 'lucide-react';
 
 interface Level4Props {
   onComplete: () => void;
@@ -35,13 +35,13 @@ export const Level4: React.FC<Level4Props> = ({ onComplete, calmMode = false }) 
       <div className="absolute inset-0 bg-black/60 rounded-3xl z-0 backdrop-blur-sm border border-space-800 shadow-2xl" />
 
       {/* Background Audience (Aliens watching the movie) */}
-      <div className={`absolute -bottom-10 left-[10%] z-20 ${calmMode ? '' : 'animate-pulse'}`} style={{ animationDuration: '4s' }}>
+      <div className={`absolute -bottom-10 left-[10%] z-0 pointer-events-none ${calmMode ? '' : 'animate-pulse'}`} style={{ animationDuration: '4s' }}>
          <Bot className="w-24 h-24 text-green-500 fill-green-900 rotate-[-10deg] opacity-80" />
       </div>
-      <div className={`absolute -bottom-8 right-[15%] z-20 ${calmMode ? '' : 'animate-pulse'}`} style={{ animationDuration: '5s' }}>
+      <div className={`absolute -bottom-8 right-[15%] z-0 pointer-events-none ${calmMode ? '' : 'animate-pulse'}`} style={{ animationDuration: '5s' }}>
          <Bot className="w-20 h-20 text-blue-400 fill-blue-900 rotate-[5deg] opacity-80" />
       </div>
-      <div className="absolute -bottom-12 left-[40%] z-20">
+      <div className="absolute -bottom-12 left-[40%] z-0 pointer-events-none">
          <Globe className="w-32 h-32 text-blue-900 fill-blue-900 opacity-90" />
       </div>
 
@@ -79,7 +79,7 @@ export const Level4: React.FC<Level4Props> = ({ onComplete, calmMode = false }) 
             <iframe
               className="absolute inset-0 w-full h-full"
               src={lecteur}
-              title="Synthèse vidéo : le cycle de la science"
+              title="Pour commencer : le cycle de la science"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               referrerPolicy="strict-origin-when-cross-origin"
               allowFullScreen
@@ -89,7 +89,7 @@ export const Level4: React.FC<Level4Props> = ({ onComplete, calmMode = false }) 
               type="button"
               onClick={() => setLecteurLance(true)}
               className="absolute inset-0 w-full h-full flex flex-col items-center justify-center gap-6 p-8 text-center"
-              aria-label="Lancer la synthèse vidéo"
+              aria-label="Lancer la vidéo d'ouverture"
             >
               <img
                 src={affiche}
@@ -103,7 +103,7 @@ export const Level4: React.FC<Level4Props> = ({ onComplete, calmMode = false }) 
                 <Play className="w-10 h-10 text-white fill-white ml-1" />
               </div>
               <div className="relative z-10 max-w-lg">
-                <h3 className="text-2xl font-bold text-white mb-2">Synthèse vidéo : le cycle de la science</h3>
+                <h3 className="text-2xl font-bold text-white mb-2">Pour commencer : le cycle de la science</h3>
                 <p className="text-gray-300">La vidéo se lance ici même, sans quitter la page.</p>
               </div>
             </button>
@@ -126,8 +126,8 @@ export const Level4: React.FC<Level4Props> = ({ onComplete, calmMode = false }) 
              onClick={onComplete}
              className="group relative flex items-center gap-2 px-8 py-3 bg-space-accent hover:bg-white text-space-900 font-bold rounded-full shadow-[0_0_20px_rgba(56,189,248,0.5)] transition-all transform hover:scale-105"
            >
-             Terminer l'Aventure
-             <CheckCircle className="w-5 h-5 group-hover:scale-110 transition-transform" />
+             Passer au poème
+             <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
            </button>
         </div>
 

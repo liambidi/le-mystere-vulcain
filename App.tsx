@@ -13,13 +13,20 @@ import { GameState, Match, GameItem, Level1Progress, Level2Progress, Level3Progr
 import { ArrowRight, Brain, History, Book, Feather, PlayCircle, Layers, Zap, Home, FlaskConical, Library, Eye, Gauge } from 'lucide-react';
 import { LEVEL_1_DATA, LEVEL_2_DATA, LEVEL_3_PAGES, TRANSITION_QUIZ_1, TRANSITION_QUIZ_2, LEVEL_PEDAGOGY } from './constants';
 
+// Ordre du parcours, revu le 2026-12-10 : la video ouvre le jeu en mise en
+// appetit, puis le poeme et le laboratoire font produire avant toute
+// definition, la theorie et l'histoire viennent ensuite. Les debriefs, quiz et
+// questions du coach sont ranges par nature d'etape (kind), pas par numero :
+// changer l'ordre ici suffit a tout deplacer.
 const PHASES = [
-  { lvl: 1, kind: 'poem', icon: Feather, label: "Poème" },
-  { lvl: 2, kind: 'history', icon: History, label: "Histoire" },
-  { lvl: 3, kind: 'theory', icon: Book, label: "Théorie" },
-  { lvl: 4, kind: 'lab', icon: FlaskConical, label: "Laboratoire" },
-  { lvl: 5, kind: 'video', icon: PlayCircle, label: "Vidéo" }
+  { lvl: 1, kind: 'video', icon: PlayCircle, label: "Vidéo" },
+  { lvl: 2, kind: 'poem', icon: Feather, label: "Poème" },
+  { lvl: 3, kind: 'lab', icon: FlaskConical, label: "Laboratoire" },
+  { lvl: 4, kind: 'theory', icon: Book, label: "Théorie" },
+  { lvl: 5, kind: 'history', icon: History, label: "Histoire" }
 ] as const;
+
+const DERNIER_NIVEAU = PHASES.length;
 
 type PhaseKind = typeof PHASES[number]['kind'];
 
@@ -33,26 +40,26 @@ const NIVEAUX_AIDE = [
     cle: 'easy',
     Icone: Layers,
     libelle: 'Avec les indices',
-    infobulle: "Indice affiche sous chaque carte et coup de pouce disponible. Etapes 2 et 3 : 4 cartes a la fois. Etape 1 : liens Vulcain affiches.",
+    infobulle: "Indice affiché sous chaque carte et coup de pouce disponible. Étapes 4 et 5 : 4 cartes à la fois. Étape 2 : liens Vulcain affichés.",
     actif: 'bg-space-accent/20 text-space-accent shadow-[0_0_10px_rgba(56,189,248,0.2)] border border-space-accent/30'
   },
   {
     cle: 'medium',
     Icone: Gauge,
     libelle: 'Sans indices',
-    infobulle: "Aucun indice affiche, aucun coup de pouce. Etapes 2 et 3 : 5 cartes a la fois. Etape 1 : liens Vulcain masques.",
+    infobulle: "Aucun indice affiché, aucun coup de pouce. Étapes 4 et 5 : 5 cartes à la fois. Étape 2 : liens Vulcain masqués.",
     actif: 'bg-space-gold/20 text-space-gold shadow-[0_0_10px_rgba(251,191,36,0.2)] border border-space-gold/30'
   },
   {
     cle: 'hard',
     Icone: Zap,
     libelle: "Sans indices, tout d'un coup",
-    infobulle: "Aucun indice affiche, aucun coup de pouce. Etapes 2 et 3 : les 11 cartes en une seule page. Etape 1 : liens Vulcain masques.",
+    infobulle: "Aucun indice affiché, aucun coup de pouce. Étapes 4 et 5 : les 11 cartes en une seule page. Étape 2 : liens Vulcain masqués.",
     actif: 'bg-red-500/20 text-red-400 shadow-[0_0_10px_rgba(239,68,68,0.2)] border border-red-500/30'
   }
 ] as const;
 
-// Nombre de cartes montrees a la fois dans les etapes 2 et 3, cran par cran.
+// Nombre de cartes montrees a la fois dans les etapes Theorie et Histoire, cran par cran.
 const CARTES_PAR_PAGE: Record<NiveauAide, number> = {
   easy: 4,
   medium: 5,
@@ -103,17 +110,20 @@ export default function App() {
     setCurrentLevel(1);
   };
 
+  // Toute etape passe par l'ecran de bilan, la derniere comprise : depuis que
+  // l'histoire ferme le parcours, son quiz sur Vulcain disparaissait si l'on
+  // allait droit a la victoire.
   const handleLevelComplete = () => {
-    if (currentLevel < 5) {
-      setGameState(GameState.TRANSITION);
-      setQuizAnswer(null); // Reset quiz for transition
-      setQuizValidated(false);
-    } else {
-      setGameState(GameState.VICTORY);
-    }
+    setGameState(GameState.TRANSITION);
+    setQuizAnswer(null); // Reset quiz for transition
+    setQuizValidated(false);
   };
 
   const handleNextLevel = () => {
+    if (currentLevel >= DERNIER_NIVEAU) {
+      setGameState(GameState.VICTORY);
+      return;
+    }
     setCurrentLevel(prev => prev + 1);
     setGameState(GameState.PLAYING);
   };
@@ -280,7 +290,7 @@ export default function App() {
                 ? 'bg-space-accent/20 text-space-accent border-space-accent/50'
                 : 'bg-space-800/60 hover:bg-space-700 text-blue-200 border-white/10 hover:border-blue-200'
             }`}
-            title="Mode lisibilite calme"
+            title="Mode lisibilité calme"
           >
             <Eye className="w-5 h-5 group-hover:scale-110 transition-transform" />
           </button>
@@ -304,7 +314,7 @@ export default function App() {
               {/* Frise de progression : un trait continu relie les cinq etapes,
                   les niveaux franchis restent marques. La navigation dit
                   desormais ou l'on en est, pas seulement ou l'on peut aller. */}
-              <nav className="frise flex flex-wrap justify-center" aria-label="Etapes du parcours">
+              <nav className="frise flex flex-wrap justify-center" aria-label="Étapes du parcours">
                 {PHASES.map((item) => {
                   const estCourant = currentLevel === item.lvl && gameState === GameState.PLAYING;
                   const estFranchi = item.lvl < currentLevel;
@@ -495,7 +505,7 @@ export default function App() {
                     onClick={handleNextLevel}
                     className="mt-6 group relative inline-flex items-center gap-3 px-10 py-4 bg-white hover:bg-space-accent text-space-900 font-bold text-lg rounded-full transition-all transform hover:scale-105 shadow-[0_0_30px_rgba(255,255,255,0.3)] z-10"
                   >
-                    Niveau Suivant
+                    {currentLevel >= DERNIER_NIVEAU ? "Terminer l'aventure" : "Niveau Suivant"}
                     <ArrowRight className="w-6 h-6 group-hover:translate-x-1 transition-transform" />
                   </button>
                  )}
@@ -528,11 +538,15 @@ export default function App() {
            </div>
         )}
 
-        {/* VICTORY MODAL */}
-        {gameState === GameState.VICTORY && (
-          <VictoryModal onRestart={handleRestart} />
-        )}
       </main>
+
+      {/* VICTORY MODAL : hors de <main>, qui forme un calque z-20 sous
+          l'en-tete z-30. Dedans, la frise des etapes passait par-dessus la
+          fenetre de victoire sur mobile. Le voile commence a 72 px du haut
+          (VictoryModal) pour laisser cliquables l'accueil et le carnet. */}
+      {gameState === GameState.VICTORY && (
+        <VictoryModal onRestart={handleRestart} />
+      )}
     </div>
   );
 }

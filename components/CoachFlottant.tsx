@@ -46,6 +46,13 @@ const DELAI_ARRIVEE = 600;    // ms avant que le coach n'apparaisse
 const DUREE_SIGNAL  = 1150;   // duree de l'animation d'arrivee
 const DELAI_REPLI   = 8000;   // ms avant que la bulle ne se replie seule
 
+/* Petit ecran : la bulle ne s'ouvre plus toute seule. A 390 px elle couvrait
+   les cartes de l'etape Histoire a chaque concept choisi, puisque la question
+   change avec lui. Le coach signale le message par sa pastille, l'apprenant
+   le touche pour lire. Choix de Liam du 2026-12-10. */
+const petitEcran = () =>
+  typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches;
+
 export const CoachFlottant: React.FC<CoachFlottantProps> = ({
   question, consigne, source, cleRejeu, calmMode = false
 }) => {
@@ -82,8 +89,12 @@ export const CoachFlottant: React.FC<CoachFlottantProps> = ({
 
     poser(() => { setPresent(true); setEntre(true); }, DELAI_ARRIVEE);
     poser(() => setEntre(false), DELAI_ARRIVEE + DUREE_SIGNAL);
-    poser(() => { setOuvert(true); setOuvertureAuto(true); }, DELAI_ARRIVEE + DUREE_SIGNAL);
-    poser(() => { setOuvert(false); setOuvertureAuto(false); }, DELAI_ARRIVEE + DUREE_SIGNAL + DELAI_REPLI);
+    if (petitEcran()) {
+      poser(() => setNonLu(true), DELAI_ARRIVEE + DUREE_SIGNAL);
+    } else {
+      poser(() => { setOuvert(true); setOuvertureAuto(true); }, DELAI_ARRIVEE + DUREE_SIGNAL);
+      poser(() => { setOuvert(false); setOuvertureAuto(false); }, DELAI_ARRIVEE + DUREE_SIGNAL + DELAI_REPLI);
+    }
 
     return viderMinuteries;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -111,6 +122,7 @@ export const CoachFlottant: React.FC<CoachFlottantProps> = ({
     if (question === questionPrecedente.current) return;
     questionPrecedente.current = question;
     if (!present) { setNonLu(true); return; }   // l'arrivee ouvrira d'elle-meme
+    if (petitEcran()) { if (!ouvert) setNonLu(true); return; }
     viderMinuteries();
     setOuvert(true);
     setOuvertureAuto(true);

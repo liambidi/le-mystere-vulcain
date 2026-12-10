@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide : enregistrer la voix du poème sur ElevenLabs</title>
+<style>
+  :root { --encre:#1d1b18; --papier:#f6f1e7; --carte:#fffdf8; --trait:#ddd3c2; --accent:#8a3b12; --doux:#6b6257; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--papier); color:var(--encre); font:17px/1.6 Georgia, "Times New Roman", serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 48px 24px 96px; }
+  h1 { font-size: 2.1rem; line-height:1.2; margin:0 0 8px; }
+  .chapo { color:var(--doux); margin:0 0 40px; }
+  h2 { font-size:1.3rem; margin:48px 0 12px; padding-top:16px; border-top:1px solid var(--trait); }
+  h2 span { color:var(--accent); font-variant-numeric: tabular-nums; margin-right:8px; }
+  ol, ul { padding-left: 1.3em; }
+  li { margin: 6px 0; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size:.88em; background:#efe7d8; padding:1px 6px; border-radius:4px; }
+  table { width:100%; border-collapse:collapse; font-size:.95rem; background:var(--carte); }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--trait); vertical-align:top; }
+  th { font-family: system-ui, sans-serif; font-size:.78rem; text-transform:uppercase; letter-spacing:.05em; color:var(--doux); }
+  .alerte { background:#fbeee4; border-left:4px solid var(--accent); padding:12px 16px; margin:16px 0; }
+  .cartes { display:grid; gap:16px; }
+  .carte { background:var(--carte); border:1px solid var(--trait); border-radius:10px; padding:16px 18px; }
+  .carte header { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:8px; font-family: system-ui, sans-serif; font-size:.9rem; }
+  .num { font-weight:700; color:var(--accent); }
+  .fait { margin-left:auto; color:var(--doux); cursor:pointer; }
+  pre { white-space:pre-wrap; margin:0 0 12px; font: 16px/1.55 Georgia, serif; }
+  button { font: 600 .9rem system-ui, sans-serif; background:var(--encre); color:var(--papier); border:0; border-radius:6px; padding:8px 14px; cursor:pointer; }
+  button:hover { background:var(--accent); }
+  button.ok { background:#2f6b3a; }
+  .carte:has(input:checked) { opacity:.55; }
+  footer { margin-top:56px; color:var(--doux); font-size:.9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Enregistrer la voix du poème sur ElevenLabs</h1>
+  <p class="chapo">Le Mystère Vulcain, niveau Poème. 11 lectures à générer sur le site, puis à déposer dans le projet. Le jeu les utilise automatiquement dès qu'elles sont là.</p>
+
+  <h2><span>1</span>Vérifier que le site t'est ouvert</h2>
+  <p>Par l'API, ElevenLabs a désactivé l'offre gratuite de ton compte (« activité inhabituelle »). Le même refus avait déjà été constaté pour le module FLE A1, sans VPN en cause. Le site peut donc être fermé lui aussi.</p>
+  <div class="alerte">Premier geste : sur <strong>elevenlabs.io</strong>, ouvre Text to Speech, colle la page 1 et génère. Si le site refuse, inutile d'insister : reviens vers moi, la piste Google Chirp-HD prend le relais.</div>
+
+  <h2><span>2</span>Choisir la voix</h2>
+  <p>Dans <strong>Voices, Voice Library</strong>, filtre <em>Language : French</em> et <em>Use case : Narrative &amp; Story</em>. Voici la présélection relevée par l'API ce matin, sur leur seule description : à toi de trancher à l'oreille.</p>
+  <table>
+    <thead><tr><th>Voix</th><th>Libellé</th><th>F/H</th><th>Ce qu'en dit la description</th></tr></thead>
+    <tbody><tr><td><strong>Marine</strong></td><td>Warm & Captivating</td><td>F</td><td>parisienne, chaleureuse, la plus utilisée de la sélection</td></tr><tr><td><strong>Mathilde</strong></td><td>Expressive and Rich</td><td>F</td><td>timbre grave et texturé, très expressive</td></tr><tr><td><strong>Ysaline</strong></td><td>Warm, Elegant</td><td>F</td><td>élégante et posée</td></tr><tr><td><strong>Dahlia</strong></td><td>Warm, Natural</td><td>F</td><td>naturelle, ton de podcast</td></tr><tr><td><strong>Romain</strong></td><td>Authentic, French, Expressive</td><td>H</td><td>jeune, détendu, conversationnel : le plus « complice »</td></tr><tr><td><strong>Pierre</strong></td><td>French Documentary Narrator</td><td>H</td><td>parisien, grave, « légèrement mystérieux »</td></tr><tr><td><strong>Logan</strong></td><td>Narration</td><td>H</td><td>accent belge, chaud et expressif</td></tr><tr><td><strong>Philippe</strong></td><td>Calm and Refined</td><td>H</td><td>posé, raffiné, plus classique</td></tr></tbody>
+  </table>
+  <p><strong>Méthode conseillée :</strong> génère la <strong>page 4</strong> (4 vers enchaînés) avec 2 ou 3 voix, compare, puis la <strong>page 10</strong> avec la gagnante pour vérifier qu'elle tient sur 10 vers sans s'essouffler. Ensuite seulement, les 11 pages.</p>
+
+  <h2><span>3</span>Réglages</h2>
+  <ul>
+    <li><strong>Modèle :</strong> Eleven v4 (le plus récent). À défaut, Eleven v3.</li>
+    <li><strong>Stabilité :</strong> vers le bas du milieu (environ 0,45, ou la position « Creative »/« Natural »). Plus bas, la voix joue davantage ; plus haut, elle devient monotone.</li>
+    <li><strong>Garde la même voix et les mêmes réglages pour les 11 pages</strong>, sinon le conteur change d'humeur d'une page à l'autre.</li>
+    <li>Les mots entre crochets, <code>[mischievously]</code> et <code>[warmly]</code>, sont des indications de jeu : la voix ne les prononce pas. Si elle les lit à voix haute, retire-les.</li>
+  </ul>
+
+  <h2><span>4</span>Les 11 textes</h2>
+  <p>Copie, génère, télécharge, renomme le fichier exactement comme indiqué. Les cases à cocher sont mémorisées dans ce navigateur.</p>
+  <div class="cartes">
+    <article class="carte" id="p1">
+      <header>
+        <span class="num">Page 1</span>
+        <code class="fichier">page-01.mp3</code>
+        <label class="fait"><input type="checkbox" data-cle="fait-1"> téléchargé</label>
+      </header>
+      <pre>[mischievously] Voici la Théorie que Pierre a bâtie.</pre>
+      <button type="button" data-texte="[mischievously] Voici la Théorie que Pierre a bâtie.">Copier le texte</button>
+    </article>
+    <article class="carte" id="p2">
+      <header>
+        <span class="num">Page 2</span>
+        <code class="fichier">page-02.mp3</code>
+        <label class="fait"><input type="checkbox" data-cle="fait-2"> téléchargé</label>
+      </header>
+      <pre>[mischievously] Et voici l'Erreur de Signe,
+Qui mine la Théorie que Pierre a bâtie.</pre>
+      <button type="button" data-texte="[mischievously] Et voici l'Erreur de Signe,
+Qui mine la Théorie que Pierre a bâtie.">Copier le texte</button>
+    </article>
+    <article class="carte" id="p3">
+      <header>
+        <span class="num">Page 3</span>
+        <code class="fichier">page-03.mp3</code>
+        <label class="fait"><input type="checkbox" data-cle="fait-3"> téléchargé</label>
+      </header>
+      <pre>[mischievously] Et voici l'Argument Qualitatif,
+Qui masque l'Erreur de Signe,
+Qui mine la Théorie que Pierre a bâtie.</pre>
+      <button type="button" data-texte="[mischievously] Et voici l'Argument Qualitatif,
+Qui masque l'Erreur de Signe,
+Qui mine la Théorie que Pierre a bâtie.">Copier le texte</button>
+    </article>
+    <article class="carte" id="p4">
+      <header>
+        <span class="num">Page 4</span>
+        <code class="fichier">page-04.mp3</code>
+        <label class="fait"><input type="checkbox" data-cle="fait-4"> téléchargé</label>
+      </header>
+      <pre>[mischievously] Et voici la Simulation Numérique,
+Qui infirme l'Argument Qualitatif,
+Qui masque l'Erreur de Signe,
+Qui mine la Théorie que Pierre a bâtie.</pre>
+      <button type="button" data-texte="[mischievously] Et voici la Simulation Numérique,
+Qui infirme l'Argument Qualitatif,
+Qui masque l'Erreur de Signe,
+Qui mine la Théorie que Pierre a bâtie.">Copier le texte</button>
+    </article>
+    <article class="carte" id="p5">
+      <header>
+        <span class="num">Page 5</span>
+        <code class="fichier">page-05.mp3</code>
+        <label class="fait"><input type="checkbox" data-cle="fait-5"> téléchargé</label>
+      </header>
+      <pre>[mischievously] Et voici le Facteur Oublié,
+Qui invalide la Simulation Numérique,
+Qui infirme l'Argument Qualitatif,
+Qui masque l'Erreur de Signe,
+Qui mine la Théorie que Pierre a bâtie.</pre>
+      <button type="button" data-texte="[mischievously] Et voici le Facteur Oublié,
+Qui invalide la Simulation Numérique,
+Qui infirme l'Argument Qualitatif,
+Qui masque l'Erreur de Signe,
+Qui mine la Théorie que Pierre a bâtie.">Copier le texte</button>
+    </article>
+    <article class="carte" id="p6">
+      <header>
+        <span class="num">Page 6</span>
+        <code class="fichier">page-06.mp3</code>
+        <label class="fait"><input type="checkbox" data-cle="fait-6"> téléchargé</label>
+      </header>
+      <pre>[mischievously] Et voici l'Expert Reconnu,
+Qui élimine le Facteur Oublié,
+Qui invalide la Simulation Numérique,
+Qui infirme l'Argument Qualitatif,
+Qui masque l'Erreur de Signe,
+Qui mine la Théorie que Pierre a bâtie.</pre>
+      <button type="button" data-texte="[mischievously] Et voici l'Expert Reconnu,
+Qui élimine le Facteur Oublié,
+Qui invalide la Simulation Numérique,
+Qui infirme l'Argument Qualitatif,
+Qui masque l'Erreur de Signe,
+Qui mine la Théorie que Pierre a bâtie.">Copier le texte</button>
+    </article>
+    <article class="carte" id="p7">
+      <header>
+        <span class="num">Page 7</span>
+        <code class="fichier">page-07.mp3</code>
+        <label class="fait"><input type="checkbox" data-cle="fait-7"> téléchargé</label>
+      </header>
+      <pre>[mischievously] Et voici le Test Expérimental,
+Qui réfute l'Expert Reconnu,
+Qui élimine le Facteur Oublié,
+Qui invalide la Simulation Numérique,
+Qui infirme l'Argument Qualitatif,
+Qui masque l'Erreur de Signe,
+Qui mine la Théorie que Pierre a bâtie.</pre>
+      <button type="button" data-texte="[mischievously] Et voici le Test Expérimental,
+Qui réfute l'Expert Reconnu,
+Qui élimine le Facteur Oublié,
+Qui invalide la Simulation Numérique,
+Qui infirme l'Argument Qualitatif,
+Qui masque l'Erreur de Signe,
+Qui mine la Théorie que Pierre a bâtie.">Copier le texte</button>
+    </article>
+    <article class="carte" id="p8">
+      <header>
+        <span class="num">Page 8</span>
+        <code class="fichier">page-08.mp3</code>
+        <label class="fait"><input type="checkbox" data-cle="fait-8"> téléchargé</label>
+      </header>
+      <pre>[mischievously] Et voici la Conférence Spécialisée,
+Qui critique le Test Expérimental,
+Qui réfute l'Expert Reconnu,
+Qui élimine le Facteur Oublié,
+Qui invalide la Simulation Numérique,
+Qui infirme l'Argument Qualitatif,
+Qui masque l'Erreur de Signe,
+Qui mine la Théorie que Pierre a bâtie.</pre>
+      <button type="button" data-texte="[mischievously] Et voici la Conférence Spécialisée,
+Qui critique le Test Expérimental,
+Qui réfute l'Expert Reconnu,
+Qui élimine le Facteur Oublié,
+Qui invalide la Simulation Numérique,
+Qui infirme l'Argument Qualitatif,
+Qui masque l'Erreur de Signe,
+Qui mine la Théorie que Pierre a bâtie.">Copier le texte</button>
+    </article>
+    <article class="carte" id="p9">
+      <header>
+        <span class="num">Page 9</span>
+        <code class="fichier">page-09.mp3</code>
+        <label class="fait"><input type="checkbox" data-cle="fait-9"> téléchargé</label>
+      </header>
+      <pre>[mischievously] Et voici la Controverse Publique,
+Qui discrédite la Conférence Spécialisée,
+Qui critique le Test Expérimental,
+Qui réfute l'Expert Reconnu,
+Qui élimine le Facteur Oublié,
+Qui invalide la Simulation Numérique,
+Qui infirme l'Argument Qualitatif,
+Qui masque l'Erreur de Signe,
+Qui mine la Théorie que Pierre a bâtie.</pre>
+      <button type="button" data-texte="[mischievously] Et voici la Controverse Publique,
+Qui discrédite la Conférence Spécialisée,
+Qui critique le Test Expérimental,
+Qui réfute l'Expert Reconnu,
+Qui élimine le Facteur Oublié,
+Qui invalide la Simulation Numérique,
+Qui infirme l'Argument Qualitatif,
+Qui masque l'Erreur de Signe,
+Qui mine la Théorie que Pierre a bâtie.">Copier le texte</button>
+    </article>
+    <article class="carte" id="p10">
+      <header>
+        <span class="num">Page 10</span>
+        <code class="fichier">page-10.mp3</code>
+        <label class="fait"><input type="checkbox" data-cle="fait-10"> téléchargé</label>
+      </header>
+      <pre>[mischievously] Et voici la Confusion générale,
+Qui envahit la Controverse Publique,
+Qui discrédite la Conférence Spécialisée,
+Qui critique le Test Expérimental,
+Qui réfute l'Expert Reconnu,
+Qui élimine le Facteur Oublié,
+Qui invalide la Simulation Numérique,
+Qui infirme l'Argument Qualitatif,
+Qui masque l'Erreur de Signe,
+Qui mine la Théorie que Pierre a bâtie.</pre>
+      <button type="button" data-texte="[mischievously] Et voici la Confusion générale,
+Qui envahit la Controverse Publique,
+Qui discrédite la Conférence Spécialisée,
+Qui critique le Test Expérimental,
+Qui réfute l'Expert Reconnu,
+Qui élimine le Facteur Oublié,
+Qui invalide la Simulation Numérique,
+Qui infirme l'Argument Qualitatif,
+Qui masque l'Erreur de Signe,
+Qui mine la Théorie que Pierre a bâtie.">Copier le texte</button>
+    </article>
+    <article class="carte" id="p11">
+      <header>
+        <span class="num">Page 11</span>
+        <code class="fichier">page-11.mp3</code>
+        <label class="fait"><input type="checkbox" data-cle="fait-11"> téléchargé</label>
+      </header>
+      <pre>[warmly] Et voici la nouvelle Théorie,
+que Pierre a bâtie…</pre>
+      <button type="button" data-texte="[warmly] Et voici la nouvelle Théorie,
+que Pierre a bâtie…">Copier le texte</button>
+    </article>
+  </div>
+
+  <h2><span>5</span>Déposer les fichiers</h2>
+  <ol>
+    <li>Crée le dossier <code>public/audio/poeme/</code> dans le projet <code>le-mystaere-vulcain-1</code>.</li>
+    <li>Mets-y les 11 fichiers, de <code>page-01.mp3</code> à <code>page-11.mp3</code>.</li>
+    <li>Dis-moi « les MP3 sont déposés » : je vérifie les 11 fichiers et je teste le niveau Poème.</li>
+  </ol>
+  <p>Tant qu'un fichier manque, le jeu lit cette page avec l'ancienne voix du navigateur : rien ne casse pendant la transition.</p>
+
+  <footer><strong>Licence de l'offre gratuite</strong> (relevée pour le module FLE A1) : usage non commercial seulement, et mention <strong>« elevenlabs.io » obligatoire dans le titre</strong> du contenu publié. Pour un jeu en ligne, cela veut dire l'afficher dans son titre. Une offre payante lève ces deux conditions.</footer>
+</main>
+<script>
+  document.querySelectorAll("button[data-texte]").forEach((b) => {
+    b.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(b.dataset.texte);
+      b.textContent = "Copié"; b.classList.add("ok");
+      setTimeout(() => { b.textContent = "Copier le texte"; b.classList.remove("ok"); }, 1600);
+    });
+  });
+  document.querySelectorAll("input[data-cle]").forEach((c) => {
+    c.checked = localStorage.getItem("guide-voix-" + c.dataset.cle) === "1";
+    c.addEventListener("change", () => localStorage.setItem("guide-voix-" + c.dataset.cle, c.checked ? "1" : "0"));
+  });
+</script>
+</body>
+</html>

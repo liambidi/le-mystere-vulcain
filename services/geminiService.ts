@@ -1,7 +1,25 @@
-// --- VOIX (synthèse vocale) ---
-// On utilise la synthèse vocale intégrée au navigateur (Web Speech API) :
-// gratuite, sans clé, sans serveur, avec une voix française native.
-// Aucun appel réseau, donc rien à protéger ici.
+// --- VOIX (lecture du poème) ---
+// Deux sources, dans cet ordre :
+// 1. Des fichiers MP3 enregistrés à l'avance (voix ElevenLabs), rangés dans
+//    public/audio/poeme/page-01.mp3 ... page-11.mp3. Voix réaliste, et la
+//    vitesse peut changer en pleine lecture.
+// 2. Si le fichier manque ou ne se lit pas : la synthèse vocale du navigateur
+//    (Web Speech API), gratuite et sans réseau, mais plus robotique.
+
+// Le lecteur audio en cours (null quand on ne lit pas de MP3).
+let currentAudio: HTMLAudioElement | null = null;
+
+// Chemin du fichier MP3 d'une page : 1 -> /audio/poeme/page-01.mp3
+const poemAudioUrl = (pageNumber: number) =>
+  `/audio/poeme/page-${String(pageNumber).padStart(2, "0")}.mp3`;
+
+// Arrête le MP3 en cours, s'il y en a un.
+const stopMp3 = () => {
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio = null;
+  }
+};
 
 // On mémorise le texte et la vitesse en cours pour pouvoir relancer
 // la lecture si l'utilisateur change la vitesse pendant qu'on parle.
@@ -41,17 +59,23 @@ const speak = (text: string, speed: number) => {
   window.speechSynthesis.speak(utterance);
 };
 
-// Arrête toute lecture en cours.
+// Arrête toute lecture en cours (MP3 et voix du navigateur).
 export const stopAudio = () => {
+  stopMp3();
   currentText = null;
   if (canSpeak()) window.speechSynthesis.cancel();
 };
 
-// Change la vitesse. La Web Speech API ne permet pas de changer la vitesse
-// en plein milieu d'une phrase : si on est en train de lire, on relance
-// le même texte depuis le début à la nouvelle vitesse.
+// Change la vitesse.
+// - MP3 : la vitesse change tout de suite, sans repartir du début.
+// - Voix du navigateur : impossible en pleine phrase, donc on relance
+//   le même texte depuis le début à la nouvelle vitesse.
 export const setPlaybackRate = (speed: number) => {
   currentSpeed = speed;
+  if (currentAudio) {
+    currentAudio.playbackRate = speed;
+    return;
+  }
   if (currentText && canSpeak() && window.speechSynthesis.speaking) {
     speak(currentText, speed);
   }
@@ -63,9 +87,40 @@ export const preloadPoemAudio = (_text: string) => {
   /* no-op */
 };
 
-// Lit un texte à voix haute (appelée par le jeu).
-export const playPoemAudio = async (text: string, speed: number = 1.0) => {
-  speak(text, speed);
+// Lit une page du poème à voix haute (appelée par le jeu).
+// pageNumber (1 à 11) permet de trouver le MP3 ; sans lui, voix du navigateur.
+export const playPoemAudio = async (text: string, speed: number = 1.0, pageNumber?: number) => {
+  stopAudio();
+  if (!pageNumber) {
+    speak(text, speed);
+    return;
+  }
+
+  const audio = new Audio(poemAudioUrl(pageNumber));
+  audio.playbackRate = speed;
+  audio.preservesPitch = true; // en accéléré, la voix garde son timbre
+  currentAudio = audio;
+  currentSpeed = speed;
+
+  // Si le MP3 est absent ou illisible, on passe à la voix du navigateur.
+  // Le drapeau évite de lancer la voix de secours deux fois.
+  let fallbackDone = false;
+  const fallback = () => {
+    if (fallbackDone || currentAudio !== audio) return;
+    fallbackDone = true;
+    currentAudio = null;
+    speak(text, currentSpeed);
+  };
+  audio.addEventListener("error", fallback);
+  audio.addEventListener("ended", () => {
+    if (currentAudio === audio) currentAudio = null;
+  });
+
+  try {
+    await audio.play();
+  } catch {
+    fallback();
+  }
 };
 
 // --- HISTORIEN IA ---

@@ -96,7 +96,7 @@ export const KnowledgeNotebook: React.FC<KnowledgeNotebookProps> = ({ isOpen, on
           <p className="text-xs text-gray-500 mb-6">{acquiredItems.length} / 22 indices trouvés</p>
 
           <div className="w-full text-left bg-space-800/70 border border-space-700 rounded-2xl p-4 mb-4">
-            <h4 className="text-space-gold font-bold text-xs uppercase tracking-wider mb-3">Progression de maitrise</h4>
+            <h4 className="text-space-gold font-bold text-xs uppercase tracking-wider mb-3">Progression de maîtrise</h4>
             <div className="space-y-2">
               {PEDAGOGICAL_FRAME.masterySteps.map((step, index) => (
                 <div key={step} className="flex items-center gap-2 text-xs text-gray-300">
@@ -112,7 +112,7 @@ export const KnowledgeNotebook: React.FC<KnowledgeNotebookProps> = ({ isOpen, on
           <div className="w-full text-left bg-yellow-500/10 border border-yellow-500/20 rounded-2xl p-4 mb-4">
             <h4 className="text-yellow-300 font-bold text-xs uppercase tracking-wider mb-2">Mode enseignant</h4>
             <p className="text-xs text-yellow-100/80 leading-relaxed">
-              Objectif : expliquer comment une oeuvre de vulgarisation devient comprehensible par un cas historique. Trace ecrite attendue : une phrase de restitution argumentee.
+              Objectif : expliquer comment une œuvre de vulgarisation devient compréhensible par un cas historique. Trace écrite attendue : une phrase de restitution argumentée.
             </p>
           </div>
 
@@ -178,10 +178,10 @@ export const KnowledgeNotebook: React.FC<KnowledgeNotebookProps> = ({ isOpen, on
             <div className="bg-space-accent/10 border border-space-accent/20 rounded-2xl p-4">
               <h3 className="text-space-accent font-bold text-sm mb-2">Question de restitution</h3>
               <p className="text-sm text-blue-100/85 leading-relaxed">
-                Comment l'exemple de Vulcain aide-t-il a comprendre <span className="font-semibold text-white">La Theorie que Pierre a batie</span> ?
+                Comment l'exemple de Vulcain aide-t-il à comprendre <span className="font-semibold text-white">La Théorie que Pierre a bâtie</span> ?
               </p>
               <p className="text-xs text-gray-400 mt-2">
-                Aide : utilisez au moins deux mots du carnet, puis rattachez-les a Mercure, Le Verrier ou Einstein.
+                Aide : utilisez au moins deux mots du carnet, puis rattachez-les à Mercure, Le Verrier ou Einstein.
               </p>
             </div>
           </div>
@@ -242,7 +242,7 @@ export const KnowledgeNotebook: React.FC<KnowledgeNotebookProps> = ({ isOpen, on
                           <div className="mt-3 bg-space-900/50 border border-white/10 rounded-lg p-3">
                             <p className="text-[11px] text-space-gold font-bold uppercase tracking-wider mb-1">Trace active</p>
                             <p className="text-xs text-gray-300 leading-relaxed">
-                              Dans l'oeuvre, ce concept raconte un maillon de la chaine. Dans Vulcain, il devient un indice historique a reformuler.
+                              Dans l'œuvre, ce concept raconte un maillon de la chaîne. Dans Vulcain, il devient un indice historique à reformuler.
                             </p>
                           </div>
                         </div>

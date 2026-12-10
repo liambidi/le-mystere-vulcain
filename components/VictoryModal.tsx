@@ -24,8 +24,8 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({ onRestart }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-space-900/90 backdrop-blur-sm animate-in fade-in duration-500">
-      <div className="bg-space-800 border border-space-600 rounded-2xl shadow-2xl max-w-4xl w-full p-8 relative overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-x-0 bottom-0 top-[72px] z-50 flex items-center justify-center p-4 bg-space-900/90 backdrop-blur-sm animate-in fade-in duration-500">
+      <div className="bg-space-800 border border-space-600 rounded-2xl shadow-2xl max-w-4xl w-full p-8 relative overflow-hidden flex flex-col max-h-full">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-64 bg-space-accent/10 rounded-full blur-[100px] pointer-events-none" />
 
         <div className="relative z-10 text-center space-y-6 overflow-y-auto custom-scrollbar pr-2">
@@ -34,7 +34,7 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({ onRestart }) => {
           </div>
 
           <h2 className="text-4xl font-bold text-white">
-            Synthese finale
+            Synthèse finale
           </h2>
 
           <div className="flex justify-center gap-2 text-space-gold">
@@ -44,21 +44,21 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({ onRestart }) => {
           </div>
 
           <p className="text-gray-300 text-lg max-w-3xl mx-auto">
-            Vous avez vulgarise l'oeuvre par l'exemple : Vulcain montre comment une theorie solide peut etre fragilisee par une anomalie, defendue par une hypothese, puis depassee par un nouveau cadre.
+            Vous avez vulgarisé l'œuvre par l'exemple : Vulcain montre comment une théorie solide peut être fragilisée par une anomalie, défendue par une hypothèse, puis dépassée par un nouveau cadre.
           </p>
 
           <div className="bg-space-900/50 rounded-xl p-6 text-left border border-space-700 mt-6">
             <h3 className="text-space-gold font-semibold flex items-center gap-2 mb-4">
               <BookOpen className="w-5 h-5" />
-              Carte de synthese finale
+              Carte de synthèse finale
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
               {[
-                ["La theorie", "Newton explique presque tout."],
-                ["L'anomalie", "Mercure resiste aux calculs."],
-                ["L'hypothese", "Vulcain sauve provisoirement le modele."],
+                ["La théorie", "Newton explique presque tout."],
+                ["L'anomalie", "Mercure résiste aux calculs."],
+                ["L'hypothèse", "Vulcain sauve provisoirement le modèle."],
                 ["La controverse", "Les observations se contredisent."],
-                ["La nouvelle theorie", "Einstein explique sans Vulcain."]
+                ["La nouvelle théorie", "Einstein explique sans Vulcain."]
               ].map(([title, text]) => (
                 <div key={title} className="bg-space-800/70 border border-white/10 rounded-xl p-3">
                   <div className="text-space-accent text-xs font-bold uppercase tracking-wider mb-2">{title}</div>
@@ -68,7 +68,7 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({ onRestart }) => {
             </div>
             <div className="mt-4 bg-space-accent/10 border border-space-accent/20 rounded-xl p-4">
               <p className="text-sm text-blue-100/90 leading-relaxed">
-                Phrase de restitution : <span className="font-semibold text-white">{PEDAGOGICAL_FRAME.historicalCase}</span> rend <span className="font-semibold text-white">{PEDAGOGICAL_FRAME.workTitle}</span> concrete, parce qu'elle transforme chaque concept de l'oeuvre en moment historique observable.
+                Phrase de restitution : <span className="font-semibold text-white">{PEDAGOGICAL_FRAME.historicalCase}</span> rend <span className="font-semibold text-white">{PEDAGOGICAL_FRAME.workTitle}</span> concrète, parce qu'elle transforme chaque concept de l'œuvre en moment historique observable.
               </p>
             </div>
           </div>
@@ -76,13 +76,13 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({ onRestart }) => {
           <div className="bg-space-900/50 rounded-xl p-6 text-left border border-space-700 mt-6">
             <h3 className="text-space-accent font-semibold flex items-center gap-2 mb-3">
               <Sparkles className="w-5 h-5" />
-              Eclairage de l'IA
+              Éclairage de l'IA
             </h3>
 
             {!insight && !loading && (
               <div className="space-y-4">
                 <p className="text-sm text-gray-400">
-                  Selectionnez un sujet pour prolonger le contexte historique avec Gemini :
+                  Sélectionnez un sujet pour prolonger le contexte historique avec Gemini :
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <select
@@ -98,7 +98,7 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({ onRestart }) => {
                     onClick={handleGetInsight}
                     className="w-full px-4 py-2 bg-space-700 hover:bg-space-600 text-white rounded-lg transition-colors text-sm font-medium"
                   >
-                    Demander a l'IA
+                    Demander à l'IA
                   </button>
                 </div>
               </div>

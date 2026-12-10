@@ -503,6 +503,68 @@
         .coach-flottant { --coach-taille: 64px; right: 16px; bottom: 16px; }
         .coach-bulle { width: min(88vw, 420px); }
       }
+
+      /* --- Lisibilite, 2026-12-10 ------------------------------------------
+         Demande de Liam : le texte etait difficile et fatigant a lire sur
+         toutes les pages. Consigne : ne pas toucher aux mots, seulement a leur
+         mise en forme. Le texte courant etait surtout en 12 et 14 px, souvent
+         gris moyen sur fond nuit, en graisse fine.
+
+         Les regles sont prefixees par #root : Tailwind en CDN injecte ses
+         classes apres cette feuille, a specificite egale il gagnerait. Le
+         prefixe donne la priorite sans recourir a !important. */
+
+      /* Tailles : 12 px devient 14, 14 devient 16. Les micro-libelles en
+         10 et 11 px remontent a 13. */
+      #root .text-xs { font-size: 0.875rem; line-height: 1.4rem; }
+      #root .text-sm { font-size: 1rem; line-height: 1.6rem; }
+      #root .text-\[10px\],
+      #root .text-\[11px\] { font-size: 0.8125rem; line-height: 1.3; }
+      #root .text-\[0\.66rem\],
+      #root .text-\[0\.68rem\],
+      #root .text-\[0\.7rem\] { font-size: 0.78rem; }
+
+      /* Interligne plus ouvert et coupure de ligne equilibree. */
+      #root .leading-relaxed { line-height: 1.75; }
+      #root .leading-snug { line-height: 1.45; }
+      #root p { text-wrap: pretty; }
+
+      /* Contraste : chaque gris monte d'un cran. Le gris 500 sur fond nuit
+         restait sous le seuil WCAG AA de 4,5:1 pour du petit texte. */
+      #root .text-gray-500 { color: #a9b4c4; }
+      #root .text-gray-400 { color: #c5cedb; }
+      #root .text-gray-300 { color: #e0e6ee; }
+      #root .text-blue-100\/75,
+      #root .text-blue-100\/80,
+      #root .text-blue-100\/85,
+      #root .text-blue-100\/90 { color: #e0ecff; }
+      #root .text-blue-200\/85 { color: #cfe2ff; }
+      #root .text-blue-300\/90 { color: #a9cdfb; }
+
+      /* La graisse fine s'efface sur fond sombre. */
+      #root .font-light { font-weight: 400; }
+
+      /* Les astuces en italique se lisent mal en petit corps. */
+      #root .italic.text-xs,
+      #root .text-xs .italic { font-style: normal; }
+
+      /* Bulle du coach : la question et le repere critique passaient sous
+         13 px. */
+      .coach-bulle .consigne { font-size: 15.5px; line-height: 1.4; }
+      .coach-bulle .question { font-size: 14.5px; line-height: 1.6; opacity: 1; color: #4a4236; }
+      .coach-bulle .repere { font-size: 12.5px; line-height: 1.55; opacity: .9; }
+      .coach-bulle .surtitre { font-size: 11.5px; }
+
+      /* Petits ecrans, constat au navigateur du 2026-12-10 en 390 px :
+         - le coach, fixe en bas a droite, recouvrait le dernier bouton de la
+           page (« Passer au poeme » etait impossible a cliquer). Une marge
+           basse de la taille du coach laisse le contenu remonter au-dessus.
+         - les quatre icones du coin haut gauche cachaient le surtitre
+           « 1859, l'affaire Vulcain ». Le titre descend sous les icones. */
+      @media (max-width: 640px) {
+        #root main { padding-bottom: 96px; }
+        #root header { padding-top: 4.25rem; }
+      }
     </style>
   <script type="importmap">
 {

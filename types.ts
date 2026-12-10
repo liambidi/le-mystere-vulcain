@@ -62,10 +62,12 @@ export interface TransitionQuiz {
 // --- LEVEL 5 TYPES (LABORATORY) ---
 export interface LabItem {
   id: string;
-  term: string; // The Concept being tested
-  situation: string; // CHANGED from proposedDefinition to situation
-  isMatch: boolean; // True if the situation matches the term
-  explanation: string; // Why it is true or false
+  concept: number; // Numero canonique du concept, celui du poeme, de 1 a 11
+  term: string; // Le concept mis a l'epreuve
+  periode: string; // Date et domaine du cas, affiches au-dessus de la situation
+  situation: string; // Le cas reel, resume
+  isMatch: boolean; // Vrai si la situation illustre bien le concept affiche
+  explanation: string; // Pourquoi c'est vrai ou faux
 }
 
 export interface Level5Progress {

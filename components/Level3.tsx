@@ -146,7 +146,7 @@ export const Level3: React.FC<Level3Props> = ({
       setWrongAttempt(null);
       
       if (!isMuted) {
-        playPoemAudio(currentCleanText, playbackSpeed);
+        playPoemAudio(currentCleanText, playbackSpeed, pageIndex + 1);
       }
 
     } else {
@@ -298,7 +298,7 @@ export const Level3: React.FC<Level3Props> = ({
       <div 
         className="flex-1 bg-space-800/60 backdrop-blur-sm rounded-2xl border border-space-700 relative shadow-inner overflow-hidden flex flex-col z-10"
       >
-        <div className="absolute top-4 right-24 md:right-32 text-xs font-mono text-gray-500 z-10 pointer-events-none">
+        <div className="absolute top-4 left-6 md:left-8 text-xs font-mono text-gray-500 z-10 pointer-events-none">
           PAGE {pageIndex + 1} / {pages.length}
         </div>
 
@@ -358,6 +358,10 @@ export const Level3: React.FC<Level3Props> = ({
             {items.map((item) => {
                 const isUsed = foundIds.has(item.id);
                 const isWrong = wrongAttempt === item.id;
+                // Premiere page seulement : la bonne carte est montree, pour
+                // apprendre le geste du jeu. L'apprenant clique quand meme
+                // lui-meme. Les pages suivantes restent sans aide.
+                const estExemple = pageIndex === 0 && !pageSolved && item.id === targetId;
                 
                 return (
                     <button
@@ -368,12 +372,22 @@ export const Level3: React.FC<Level3Props> = ({
                             relative px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 border
                             ${isUsed 
                                 ? 'bg-space-800 text-gray-600 border-space-800 opacity-40 scale-95'
+                                : estExemple
+                                    // order-first : les cartes sont melangees et le
+                                    // bandeau defile ; sur mobile la carte montree
+                                    // tombait hors de vue. Elle passe en tete.
+                                    ? 'carte-exemple order-first bg-space-gold/20 border-space-gold text-white ring-2 ring-space-gold/70 scale-105 shadow-[0_0_24px_rgba(251,191,36,0.45)] mt-5'
                                 : isWrong
                                     ? 'bg-red-900/50 border-red-500 text-red-200 animate-shake'
                                     : 'bg-space-700 hover:bg-space-600 border-space-600 hover:border-space-accent text-white hover:scale-105 shadow-lg'
                             }
                         `}
                     >
+                        {estExemple && (
+                          <span className="absolute -top-6 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-space-gold px-2.5 py-0.5 text-xs font-bold text-space-900">
+                            Commencez par celle-ci
+                          </span>
+                        )}
                         <span>{item.term}</span>
                         {showVulcanLinks && (
                           <span className="mt-1.5 block rounded-md border border-white/10 bg-white/5 px-2 py-1 text-[11px] leading-snug text-blue-100/75">

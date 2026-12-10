@@ -227,77 +227,208 @@ export const LEVEL_4_TRANSCRIPT = `Et si on pouvait résumer tout le parcours, p
 
 Voici la Théorie que Pierre a bâtie... (Voir vidéo pour la suite)`;
 
-// --- LEVEL 5 DATA (THE LAB - HISTORICAL SITUATIONS) ---
+// --- LEVEL 5 DATA (LE LABORATOIRE, ETAPE 1 DU PARCOURS) ---
+/* Depuis le 2026-11-10, le laboratoire ouvre le parcours. L'apprenant juge des
+   cas reels AVANT toute definition : il se trompera, c'est prevu, et ses
+   erreurs servent de matiere aux etapes Theorie et Histoire.
+
+   Regles de conception des cas :
+   - les onze concepts sont tous couverts au moins une fois ;
+   - 11 cas vrais et 8 pieges, pour qu'on ne gagne pas en repondant toujours
+     Vrai (l'ancienne version comptait 7 vrais sur 10) ;
+   - un piege n'est jamais absurde : c'est un cas reel qui illustre un concept
+     VOISIN, et l'explication dit lequel ;
+   - l'ordre alterne pour qu'un concept vu juste avant ne donne pas la reponse.
+   Aucun cas ne parle de Vulcain : l'affaire est gardee pour l'etape Histoire. */
+
+/* Une phrase simple par concept, affichee sous son nom sur la carte. Sans
+   elle, un apprenant qui n'a encore vu aucune definition jouerait a pile ou
+   face au lieu de juger. */
+export const LAB_GLOSES: Record<number, string> = {
+  1: "Un cadre cohérent, soutenu par des preuves, qui permet de prédire.",
+  2: "Une faute de calcul élémentaire qui fait prédire autre chose que la réalité.",
+  3: "Conclure à partir d'une impression ou d'une ressemblance, sans mesure.",
+  4: "Imiter un système par le seul calcul pour prévoir son évolution.",
+  5: "Un élément réel que le modèle ne prend pas en compte.",
+  6: "Quand la réputation d'un savant pèse plus lourd que ses preuves.",
+  7: "Un dispositif contrôlé où l'hypothèse peut échouer.",
+  8: "L'examen d'un résultat par d'autres spécialistes capables de le refaire.",
+  9: "Un débat scientifique qui sort du cercle des spécialistes.",
+  10: "La crise : l'ancien cadre accumule les anomalies, aucun nouveau n'est prêt.",
+  11: "Un nouveau cadre qui remplace l'ancien et résout ses anomalies."
+};
+
 export const LEVEL_5_DATA: LabItem[] = [
   {
     id: 'l1',
-    term: "L'Erreur de Signe",
-    situation: "La sonde Mars Climate Orbiter s'est écrasée en 1999 car une équipe utilisait des mètres et l'autre des pieds pour les calculs.",
+    concept: 1,
+    term: "La Théorie Scientifique",
+    periode: "1758, astronomie",
+    situation: "En appliquant la gravitation de Newton, Halley annonce qu'une comète vue en 1531, 1607 et 1682 reviendra vers 1758. Clairaut affine le calcul. Elle réapparaît à Noël 1758.",
     isMatch: true,
-    explanation: "Vrai ! Une simple erreur d'unité/calcul (facteur 3.28) a détruit un projet à 300 millions de dollars."
+    explanation: "Vrai. Une théorie n'est pas une supposition : c'est un cadre éprouvé qui permet de prédire. Ici, la gravitation de Newton annonce un événement des décennies à l'avance, et la nature le confirme."
   },
   {
     id: 'l2',
-    term: "Le Facteur Oublié",
-    situation: "Au 19e siècle, Ignaz Semmelweis prouve que se laver les mains sauve des vies, mais il est rejeté car on ne connaît pas encore l'existence des microbes.",
-    isMatch: true,
-    explanation: "Vrai ! Les microbes étaient le facteur clé manquant pour expliquer sa théorie."
+    concept: 3,
+    term: "L'Argument Qualitatif",
+    periode: "1609, astronomie",
+    situation: "Kepler cherche l'orbite de Mars. Son meilleur modèle circulaire s'écarte de 8 minutes d'arc des mesures de Tycho Brahe. Il refuse cet écart minuscule et abandonne le cercle.",
+    isMatch: false,
+    explanation: "Faux. C'est l'inverse d'un argument qualitatif : Kepler tranche sur un chiffre, un écart de 8 minutes d'arc. Un argument qualitatif conclut à partir d'une impression ou d'une ressemblance, sans mesure."
   },
   {
     id: 'l3',
-    term: "L'Argument Qualitatif",
-    situation: "L'astronome Percival Lowell dessine des canaux sur Mars car 'ça ressemble à des lignes artificielles vues de loin'.",
+    concept: 2,
+    term: "L'Erreur de Signe",
+    periode: "1999, exploration spatiale",
+    situation: "La sonde Mars Climate Orbiter est perdue en arrivant à Mars. Un logiciel donnait la poussée des moteurs en unités anglo-saxonnes, le programme de navigation l'attendait en unités métriques.",
     isMatch: true,
-    explanation: "Vrai ! C'était une analogie visuelle trompeuse (illusion d'optique), sans données physiques concrètes."
+    explanation: "Vrai. Une faute de calcul élémentaire, ici une conversion d'unités oubliée (un facteur 4,45), et la trajectoire calculée ne correspond plus à la réelle : la sonde passe beaucoup trop près de Mars."
   },
   {
     id: 'l4',
-    term: "L'Expert Reconnu",
-    situation: "Lord Kelvin, physicien le plus respecté de son temps, affirme que la Terre est trop jeune pour l'évolution de Darwin. Il avait tort.",
-    isMatch: true,
-    explanation: "Vrai ! Son autorité a bloqué les géologues pendant des décennies. Il ignorait la radioactivité."
+    concept: 1,
+    term: "La Théorie Scientifique",
+    periode: "2002, enseignement",
+    situation: "Dans le comté de Cobb, aux États-Unis, on colle dans les manuels de biologie un autocollant : « L'évolution est une théorie, pas un fait. »",
+    isMatch: false,
+    explanation: "Faux. L'autocollant prend « théorie » au sens courant de simple supposition. En science, une théorie est un cadre cohérent, soutenu par des preuves et capable de prédire : l'évolution en est une, au sens fort. Un tribunal a ordonné le retrait des autocollants en 2005."
   },
   {
     id: 'l5',
-    term: "La Controverse Publique",
-    situation: "L'affaire de l'Homme de Piltdown : un faux crâne préhistorique présenté dans tous les journaux comme le 'chaînon manquant' pendant 40 ans.",
+    concept: 3,
+    term: "L'Argument Qualitatif",
+    periode: "vers 1895, astronomie",
+    situation: "Percival Lowell observe Mars à la lunette et dessine des lignes droites qui se croisent. Pour lui, des formes aussi régulières ne peuvent être que des canaux creusés par des êtres intelligents.",
     isMatch: true,
-    explanation: "Vrai ! Le désir du public et la presse ont maintenu cette fraude en vie malgré les doutes scientifiques."
+    explanation: "Vrai. Lowell conclut à partir d'une ressemblance avec des ouvrages d'ingénieurs, sans aucune mesure capable de la tester. Les sondes spatiales ont montré que ces lignes étaient une illusion d'optique."
   },
   {
     id: 'l6',
-    term: "La Théorie Scientifique",
-    situation: "Je pense que les fantômes existent parce que j'ai entendu un bruit bizarre hier soir.",
+    concept: 4,
+    term: "La Simulation Numérique",
+    periode: "1901, aéronautique",
+    situation: "Les frères Wright construisent une petite soufflerie dans leur atelier et y testent environ deux cents formes d'ailes miniatures pour mesurer leur portance.",
     isMatch: false,
-    explanation: "Faux ! C'est une hypothèse personnelle ou une croyance, pas une théorie (qui nécessite un cadre et des preuves)."
+    explanation: "Faux. La soufflerie imite bien le vol, mais avec de l'air et des maquettes, pas avec des calculs : c'est un test expérimental. Une simulation numérique imite le système par le seul calcul."
   },
   {
     id: 'l7',
-    term: "Le Test Expérimental",
-    situation: "En 1919, Arthur Eddington voyage en Afrique pour photographier une éclipse solaire et vérifier si la lumière se courbe comme prédit par Einstein.",
+    concept: 5,
+    term: "Le Facteur Oublié",
+    periode: "1847, médecine",
+    situation: "À Vienne, Ignaz Semmelweis impose le lavage des mains au chlore : la mortalité des accouchées chute. Mais il ne sait pas expliquer pourquoi, et beaucoup de médecins rejettent sa méthode.",
     isMatch: true,
-    explanation: "Vrai ! C'est l'expérience cruciale qui a validé la Relativité Générale."
+    explanation: "Vrai. Le modèle médical de l'époque ignorait les microbes, que Pasteur et Lister ne feront admettre qu'à partir des années 1860. Sans ce facteur, le résultat restait inexplicable. Le rejet tenait aussi à une raison sociale : Semmelweis accusait les médecins eux-mêmes."
   },
   {
     id: 'l8',
-    term: "La Simulation Numérique",
-    situation: "Katherine Johnson calcule à la main les trajectoires des fusées Mercury et Apollo pour la NASA.",
-    isMatch: true,
-    explanation: "Vrai ! Avant les ordinateurs électroniques, les 'calculatrices humaines' simulaient les orbites par le calcul."
+    concept: 7,
+    term: "Le Test Expérimental",
+    periode: "IVe siècle av. J.-C., physique",
+    situation: "Aristote affirme qu'un corps lourd tombe plus vite qu'un corps léger, parce que chaque chose cherche à rejoindre son lieu naturel.",
+    isMatch: false,
+    explanation: "Faux. Aristote raisonne sur la nature des choses, sans dispositif capable de lui donner tort : c'est un argument qualitatif. Un test expérimental organise des conditions contrôlées où l'hypothèse peut échouer."
   },
   {
     id: 'l9',
-    term: "La Nouvelle Théorie",
-    situation: "Ptolémée ajoute des épicycles complexes pour sauver son modèle géocentrique (Terre au centre).",
-    isMatch: false,
-    explanation: "Faux ! C'est l'inverse : c'est du 'bricolage' pour sauver l'ancienne théorie. La nouvelle théorie sera celle de Copernic."
+    concept: 6,
+    term: "L'Expert Reconnu",
+    periode: "1862 à 1900, géologie",
+    situation: "Lord Kelvin, le physicien le plus respecté de son temps, calcule d'après le refroidissement du globe que la Terre a moins de 100 millions d'années, puis moins encore. Beaucoup de géologues raccourcissent leurs propres estimations pour ne pas le contredire.",
+    isMatch: true,
+    explanation: "Vrai. Le prestige de Kelvin a pesé plus lourd que les objections des géologues et de Darwin. Il lui manquait pourtant des facteurs que l'on connaissait mal ou pas du tout, dont la radioactivité, découverte en 1896."
   },
   {
     id: 'l10',
+    concept: 4,
+    term: "La Simulation Numérique",
+    periode: "1922, météorologie",
+    situation: "Lewis Fry Richardson découpe l'atmosphère en cases et calcule à la main, étape par étape, l'évolution du temps sur six heures. Il lui faut des semaines de calcul, et sa prévision est très fausse.",
+    isMatch: true,
+    explanation: "Vrai. Richardson imite l'atmosphère par le seul calcul : c'est une simulation numérique, avant les ordinateurs. Son échec venait surtout des données de départ, pas de la méthode, que les premiers ordinateurs reprendront en 1950."
+  },
+  {
+    id: 'l11',
+    concept: 8,
     term: "La Conférence Spécialisée",
-    situation: "Un débat houleux sur Twitter entre deux comptes anonymes au sujet du climat.",
+    periode: "1989, chimie",
+    situation: "Stanley Pons et Martin Fleischmann annoncent lors d'une conférence de presse qu'ils ont obtenu la fusion nucléaire à température ambiante, avant que d'autres chercheurs aient pu examiner leurs résultats.",
     isMatch: false,
-    explanation: "Faux ! Une conférence spécialisée (revue par les pairs) se fait dans un cadre académique rigoureux, pas sur les réseaux sociaux."
+    explanation: "Faux. Une conférence de presse n'est pas une conférence spécialisée : les journalistes ne peuvent pas refaire l'expérience. C'est justement le contournement de l'examen par les pairs qui a rendu l'affaire si bruyante."
+  },
+  {
+    id: 'l12',
+    concept: 7,
+    term: "Le Test Expérimental",
+    periode: "1919, astronomie",
+    situation: "Pendant une éclipse totale, des équipes britanniques photographient les étoiles proches du Soleil, depuis l'île de Principe et depuis Sobral au Brésil, pour mesurer si leur lumière est déviée autant que le prédit Einstein.",
+    isMatch: true,
+    explanation: "Vrai. Le dispositif pouvait donner tort à Einstein : la déviation mesurée aurait pu correspondre à la valeur newtonienne, deux fois plus faible. La précision des plaques a été discutée, mais des mesures ultérieures ont confirmé le résultat."
+  },
+  {
+    id: 'l13',
+    concept: 9,
+    term: "La Controverse Publique",
+    periode: "1927 et 1930, physique",
+    situation: "Aux congrès Solvay, Niels Bohr et Albert Einstein s'affrontent devant leurs collègues physiciens sur le sens de la mécanique quantique.",
+    isMatch: false,
+    explanation: "Faux. Le débat reste entre spécialistes, dans un congrès de physiciens : c'est plutôt une conférence spécialisée. Une controverse publique sort de ce cercle et mobilise la presse, le public ou des intérêts politiques."
+  },
+  {
+    id: 'l14',
+    concept: 8,
+    term: "La Conférence Spécialisée",
+    periode: "1989, physique",
+    situation: "Quelques semaines après l'annonce de la fusion froide, au congrès de la Société américaine de physique à Baltimore, des équipes présentent à leurs collègues leurs tentatives pour reproduire l'expérience. Elles échouent.",
+    isMatch: true,
+    explanation: "Vrai. Des spécialistes capables de refaire le travail l'examinent et le critiquent devant leurs pairs. C'est ce filtre qui a fait tomber la fusion froide en quelques semaines."
+  },
+  {
+    id: 'l15',
+    concept: 10,
+    term: "La Confusion Générale",
+    periode: "2011, physique",
+    situation: "L'expérience OPERA mesure des neutrinos qui semblent arriver plus vite que la lumière. Quelques mois plus tard, l'équipe trouve la cause : un câble de fibre optique mal branché.",
+    isMatch: false,
+    explanation: "Faux. C'est une anomalie isolée, vite expliquée par un défaut de mesure. La confusion générale, ou crise, survient quand les anomalies s'accumulent pendant des années sans que l'ancien cadre parvienne à les absorber ni qu'un nouveau soit prêt."
+  },
+  {
+    id: 'l16',
+    concept: 9,
+    term: "La Controverse Publique",
+    periode: "années 1950 à 1990, santé",
+    situation: "Des études relient le tabac au cancer du poumon. Les industriels financent alors des campagnes dans la presse pour présenter la question comme « encore débattue ». Une note interne de 1969 résume : « Le doute est notre produit. »",
+    isMatch: true,
+    explanation: "Vrai. La question sort du cercle des chercheurs : presse, publicité, intérêts économiques et politiques s'en emparent. Les arguments ne cherchent plus à établir les faits, mais à peser sur l'opinion."
+  },
+  {
+    id: 'l17',
+    concept: 11,
+    term: "La Nouvelle Théorie",
+    periode: "IIe siècle, astronomie",
+    situation: "Ptolémée combine cercles et épicycles pour que son modèle, où la Terre est au centre, reproduise les mouvements observés des planètes. Le système servira plus de mille ans.",
+    isMatch: false,
+    explanation: "Faux. Les épicycles ajustent un cadre où la Terre reste au centre, ils ne le remplacent pas. La nouvelle théorie viendra de Copernic puis de Kepler : un autre cadre, qui explique les mêmes mouvements autrement."
+  },
+  {
+    id: 'l18',
+    concept: 10,
+    term: "La Confusion Générale",
+    periode: "1887 à 1905, physique",
+    situation: "L'expérience de Michelson et Morley ne détecte pas l'éther, le milieu censé porter la lumière. Pendant près de vingt ans, les physiciens ajoutent des hypothèses pour le sauver, sans qu'aucune ne convainque tout le monde.",
+    isMatch: true,
+    explanation: "Vrai. Le cadre dominant accumule les difficultés, on le rapièce, mais rien ne l'a encore remplacé : c'est la crise au sens de Kuhn. Elle se dénoue en 1905 avec la relativité restreinte d'Einstein."
+  },
+  {
+    id: 'l19',
+    concept: 11,
+    term: "La Nouvelle Théorie",
+    periode: "années 1960, géologie",
+    situation: "La découverte de bandes magnétiques symétriques au fond des océans conduit à la tectonique des plaques. Elle explique d'un même geste la dérive des continents, les séismes, les volcans et la formation des montagnes.",
+    isMatch: true,
+    explanation: "Vrai. C'est un nouveau cadre, pas un ajustement : il reprend l'intuition de Wegener (1912), lui donne un mécanisme et résout ce que la géologie des continents fixes laissait inexpliqué."
   }
 ];
 
@@ -340,40 +471,44 @@ export const SOURCES_DATA = [
   { 
     author: "NotebookLM", 
     work: "Synthèse IA", 
-    desc: "L'outil expérimental de Google utilisé pour générer la synthèse vidéo et l'analyse de texte du niveau 4.",
+    desc: "L'outil expérimental de Google utilisé pour générer la synthèse vidéo et l'analyse de texte de l'étape Vidéo.",
     category: "Outil",
     url: "https://notebooklm.google.com/"
   }
 ];
 
 export const PEDAGOGICAL_FRAME = {
-  workTitle: "La Theorie que Pierre a batie",
-  historicalCase: "la planete Vulcain",
-  thesis: "Ce site vulgarise l'oeuvre La Theorie que Pierre a batie a travers l'exemple historique de la planete Vulcain. L'objectif n'est pas seulement de retenir une anecdote d'astronomie, mais de comprendre comment une theorie scientifique se construit, resiste aux anomalies, puis peut etre remplacee par un nouveau cadre explicatif.",
+  workTitle: "La Théorie que Pierre a bâtie",
+  historicalCase: "la planète Vulcain",
+  thesis: "Ce site vulgarise l'œuvre La Théorie que Pierre a bâtie à travers l'exemple historique de la planète Vulcain. L'objectif n'est pas seulement de retenir une anecdote d'astronomie, mais de comprendre comment une théorie scientifique se construit, résiste aux anomalies, puis peut être remplacée par un nouveau cadre explicatif.",
   journey: [
     {
+      title: "Mise en appétit",
+      text: "Une courte vidéo montre le cycle de la science en entier. Vous ne comprendrez pas tout, c'est voulu."
+    },
+    {
+      title: "Première intuition",
+      text: "Avant toute définition, vous recomposez le poème et jugez des cas réels tirés de l'histoire des sciences. Vos erreurs sont prévues : elles servent la suite."
+    },
+    {
       title: "Concept abstrait",
-      text: "Vous identifiez les notions de l'oeuvre : theorie, anomalie, facteur oublie, test, controverse, nouvelle theorie."
+      text: "Vous identifiez les notions de l'œuvre : théorie, anomalie, facteur oublié, test, controverse, nouvelle théorie."
     },
     {
       title: "Exemple historique",
-      text: "Vous voyez ces notions agir dans l'affaire Vulcain : Mercure resiste aux calculs, Le Verrier propose une planete, la communaute teste."
-    },
-    {
-      title: "Restitution",
-      text: "Vous reformulez le mecanisme de l'oeuvre avec le poeme, le carnet, la video et des cas de transfert."
+      text: "Vous voyez ces notions agir dans l'affaire Vulcain : Mercure résiste aux calculs, Le Verrier propose une planète, la communauté teste."
     }
   ],
   timeline: [
     "1859 - Le Verrier annonce Vulcain pour expliquer l'anomalie de Mercure.",
-    "1877 - Le Verrier meurt sans que la planete soit confirmee.",
-    "1915 - Einstein explique l'orbite de Mercure avec la relativite generale."
+    "1877 - Le Verrier meurt sans que la planète soit confirmée.",
+    "1915 - Einstein explique l'orbite de Mercure avec la relativité générale."
   ],
   masterySteps: [
-    "Definir le concept",
-    "Le reconnaitre dans Vulcain",
-    "Le rattacher a l'oeuvre",
-    "Le transferer vers un autre cas"
+    "Définir le concept",
+    "Le reconnaître dans Vulcain",
+    "Le rattacher à l'œuvre",
+    "Le transférer vers un autre cas"
   ]
 };
 
@@ -385,44 +520,46 @@ export const PEDAGOGICAL_FRAME = {
    Le champ `source` s'affiche en pied de bulle. */
 export const LEVEL_PEDAGOGY = {
   1: {
-    contract: "But : comprendre le vocabulaire de l'oeuvre avant de l'appliquer a Vulcain. Reussite : definir un concept et dire ce qu'il permet d'observer dans une enquete scientifique.",
+    contract: "But : comprendre le vocabulaire de l'œuvre avant de l'appliquer à Vulcain. Réussite : définir un concept et dire ce qu'il permet d'observer dans une enquête scientifique.",
     question: "Deux définitions peuvent parler du même mot. Laquelle parle du même rôle ?",
     coach: "Choisissez d'abord le concept, puis cherchez la définition qui parle du même rôle dans la construction d'une théorie.",
     source: "Repère critique : les notions de théorie, anomalie et changement de cadre s'appuient sur une lecture épistémologique proche de Kuhn.",
-    debrief: "Vous venez de preparer la grammaire de l'oeuvre. Les mots ne sont pas des definitions isolees : ils forment une chaine pour raconter comment un savoir tient, vacille, puis se reconstruit.",
-    comparison: "Dans l'oeuvre : la theorie est la structure que Pierre a batie. Dans Vulcain : cette structure est la mecanique newtonienne, assez solide pour predire les planetes, mais pas parfaite pour Mercure."
+    debrief: "Vous venez de préparer la grammaire de l'œuvre. Les mots ne sont pas des définitions isolées : ils forment une chaîne pour raconter comment un savoir tient, vacille, puis se reconstruit.",
+    comparison: "Dans l'œuvre : la théorie est la structure que Pierre a bâtie. Dans Vulcain : cette structure est la mécanique newtonienne, assez solide pour prédire les planètes, mais pas parfaite pour Mercure."
   },
   2: {
-    contract: "But : relier chaque concept abstrait au moment historique qui le rend concret. Reussite : expliquer pourquoi Vulcain a paru credible avant d'etre abandonnee.",
+    contract: "But : relier chaque concept abstrait au moment historique qui le rend concret. Réussite : expliquer pourquoi Vulcain a paru crédible avant d'être abandonnée.",
     question: "Cette carte apporte-t-elle une preuve, une anomalie, une analogie, une autorité, ou une nouvelle théorie ?",
     coach: "Demandez-vous si la carte de droite est une preuve, une anomalie, une analogie, une autorité ou une nouvelle théorie.",
     source: "Repère critique : l'histoire de Le Verrier, Lescarbault et Mercure vient du récit historique de la chasse à Vulcain.",
-    debrief: "Vous avez transforme l'oeuvre en enquete historique. Vulcain montre que meme une hypothese elegante peut survivre longtemps quand elle protege une theorie dominante.",
-    comparison: "Dans l'oeuvre : l'anomalie mine la theorie. Dans Vulcain : les 43 secondes d'arc de Mercure obligent les savants a chercher une explication."
+    debrief: "Vous avez transformé l'œuvre en enquête historique. Vulcain montre que même une hypothèse élégante peut survivre longtemps quand elle protège une théorie dominante.",
+    comparison: "Dans l'œuvre : l'anomalie mine la théorie. Dans Vulcain : les 43 secondes d'arc de Mercure obligent les savants à chercher une explication."
   },
   3: {
-    contract: "But : restituer la logique de l'oeuvre sous forme memorable. Reussite : replacer chaque concept dans la chaine narrative du poeme.",
+    contract: "But : restituer la logique de l'œuvre sous forme mémorable. Réussite : replacer chaque concept dans la chaîne narrative du poème.",
     question: "Que dit le vers précédent, et qu'est-ce qui pourrait agir dessus ?",
     coach: "Le bon choix est le prochain maillon de la chaîne : cherchez ce qui agit sur le vers précédent.",
     source: "Repère critique : cette étape reprend la structure cumulative de La Théorie que Pierre a bâtie.",
-    debrief: "Vous avez recompose la chaine de l'oeuvre. Le poeme sert de memoire active : il montre les dependances entre concepts, pas une simple liste.",
-    comparison: "Dans l'oeuvre : chaque vers ajoute une cause. Dans Vulcain : chaque etape ajoute une raison de croire, douter ou changer de theorie."
+    debrief: "Vous avez recomposé la chaîne de l'œuvre. Le poème sert de mémoire active : il montre les dépendances entre concepts, pas une simple liste.",
+    comparison: "Dans l'œuvre : chaque vers ajoute une cause. Dans Vulcain : chaque étape ajoute une raison de croire, douter ou changer de théorie."
   },
   4: {
-    contract: "But : prendre du recul sur tout le parcours. Reussite : expliquer le cycle theorie, anomalie, controverse, nouveau modele.",
+    contract: "But : prendre du recul sur tout le parcours. Réussite : expliquer le cycle théorie, anomalie, controverse, nouveau modèle.",
     question: "Qu'est-ce qui appartient à l'œuvre, et qu'est-ce qui appartient à Vulcain ?",
     coach: "Pendant la vidéo, repérez ce qui appartient à l'œuvre et ce qui appartient au cas Vulcain.",
     source: "Repère critique : la vidéo synthétise le parcours et doit être confrontée aux sources affichées dans la bibliothèque.",
-    debrief: "La synthese ne conclut pas seulement l'histoire : elle explicite la demarche scientifique vulgarisee par l'oeuvre.",
-    comparison: "Dans l'oeuvre : la science se raconte comme une chaine. Dans Vulcain : cette chaine prend la forme d'une erreur productive."
+    debrief: "Vous avez vu le cycle en entier, sans tout comprendre : c'est voulu. Le poème vous demande maintenant de le reconstruire, maillon par maillon.",
+    comparison: "Dans l'œuvre : la science se raconte comme une chaîne. Dans Vulcain : cette chaîne prend la forme d'une erreur productive."
   },
+  /* Le laboratoire ouvre le parcours depuis le 2026-11-10 : il ne verifie plus
+     un acquis, il fait produire une premiere intuition avant tout apport. */
   5: {
-    contract: "But : verifier que les concepts sont transferables hors de Vulcain. Reussite : justifier pourquoi un autre cas historique illustre ou non le concept.",
+    contract: "But : se faire une première idée des onze concepts sur des cas réels, avant toute définition. Réussite : à la fin, pouvoir dire quel cas vous a surpris, et pourquoi.",
     question: "La question n'est pas de savoir si l'histoire est vraie. Correspond-elle exactement au concept affiché ?",
     coach: "Ne jugez pas si l'histoire est vraie ou intéressante : jugez si elle correspond exactement au concept affiché.",
-    source: "Repère critique : les cas de laboratoire servent à tester la compréhension, pas à remplacer les sources principales.",
-    debrief: "Vous avez teste la portee de l'oeuvre. Si vous reconnaissez les memes mecanismes ailleurs, vous avez compris la demarche, pas seulement l'anecdote.",
-    comparison: "Dans l'oeuvre : le schema est general. Dans Vulcain : il est incarne. Dans le laboratoire : il devient transferable."
+    source: "Repère critique : chaque cas résume un épisode réel de l'histoire des sciences. Un résumé simplifie toujours, la bibliothèque donne des sources pour approfondir.",
+    debrief: "Vous venez de juger dix-neuf cas sans définition en main. Les cas où vous avez hésité sont les plus utiles : gardez-en un en tête. Les étapes Théorie et Histoire vont vous donner les outils pour trancher, et vous retrouverez ces onze concepts dans l'affaire Vulcain.",
+    comparison: "Dans le laboratoire : les concepts se devinent sur des cas dispersés. Dans la théorie : ils se définissent. Dans Vulcain : ils s'enchaînent dans une seule histoire."
   }
 };
 
@@ -431,22 +568,22 @@ export const CONCEPT_SOURCE_LABELS: Record<string, string> = {
   "2": "Mercure : anomalie orbitale",
   "3": "Analogie avec Neptune",
   "4": "Calculs de Le Verrier",
-  "5": "Relativite generale",
-  "6": "Autorite de l'Observatoire",
+  "5": "Relativité générale",
+  "6": "Autorité de l'Observatoire",
   "7": "Observation de Lescarbault",
-  "8": "Debat entre astronomes",
+  "8": "Débat entre astronomes",
   "9": "Presse et controverse",
-  "10": "Crise du modele newtonien",
+  "10": "Crise du modèle newtonien",
   "11": "Einstein, 1915",
-  "2-1": "Epistemologie : theorie",
-  "2-2": "Epistemologie : anomalie",
-  "2-3": "Epistemologie : analogie",
-  "2-4": "Epistemologie : modele",
-  "2-5": "Epistemologie : facteur oublie",
+  "2-1": "Épistémologie : théorie",
+  "2-2": "Épistémologie : anomalie",
+  "2-3": "Épistémologie : analogie",
+  "2-4": "Épistémologie : modèle",
+  "2-5": "Épistémologie : facteur oublié",
   "2-6": "Sociologie des sciences",
-  "2-7": "Epistemologie : preuve",
+  "2-7": "Épistémologie : preuve",
   "2-8": "Revue critique",
-  "2-9": "Science et societe",
+  "2-9": "Science et société",
   "2-10": "Kuhn : crise",
   "2-11": "Kuhn : changement de cadre"
 };
@@ -469,14 +606,14 @@ export const LEVEL_INSTRUCTIONS = {
     tip: "Écoutez la voix du narrateur pour vous imprégner du rythme."
   },
   4: {
-    title: "Le Verdict du Temps",
-    text: "Visionnez la synthèse finale pour comprendre comment la science avance, non pas en ligne droite, mais en cercles vertueux.",
-    tip: "Une vidéo vaut mille mots."
+    title: "Avant l'Enquête",
+    text: "Regardez d'abord. Cette vidéo raconte comment la science avance, non pas en ligne droite, mais en cercles. Ne cherchez pas à tout retenir : les étapes suivantes vous feront comprendre.",
+    tip: "Gardez en tête un mot qui vous intrigue : vous le retrouverez dans le poème."
   },
   5: {
-    title: "Le Laboratoire des Concepts",
-    text: "Analysez la situation historique proposée. Correspond-elle vraiment au concept affiché en haut de la carte ?",
-    tip: "Attention aux pièges ! Vérifiez si l'exemple illustre bien la définition du concept."
+    title: "Le Laboratoire des Intuitions",
+    text: "Avant toute leçon, fiez-vous à votre intuition. Chaque carte présente un cas réel de l'histoire des sciences : illustre-t-il vraiment le concept affiché ? Vous allez vous tromper, c'est prévu.",
+    tip: "Un cas peut être vrai et passionnant, et pourtant illustrer un autre concept que celui affiché."
   }
 };
 
@@ -530,11 +667,13 @@ export const TRANSITION_QUIZ_2: TransitionQuiz = {
 
 /* Les memes onze concepts reviennent d'une etape a l'autre, mais chaque ecran
    leur donne ses propres identifiants : '1' a '11' pour le poeme, '2-1' a
-   '2-11' pour les definitions scientifiques, 'l1' a 'l10' pour le laboratoire.
-   Cette table ramene tout au numero canonique. */
-const CONCEPTS_LABORATOIRE: Record<string, number> = {
-  l1: 2, l2: 5, l3: 3, l4: 6, l5: 9, l6: 1, l7: 7, l8: 4, l9: 11, l10: 8
-};
+   '2-11' pour les definitions scientifiques, 'l1' a 'l19' pour le laboratoire.
+   Cette table ramene tout au numero canonique. Pour le laboratoire, elle est
+   construite a partir du champ `concept` de chaque cas, pour ne jamais avoir
+   deux listes a tenir a jour. */
+const CONCEPTS_LABORATOIRE: Record<string, number> = Object.fromEntries(
+  LEVEL_5_DATA.map(cas => [cas.id, cas.concept])
+);
 
 export function numeroDeConcept(id: string | null | undefined): number | null {
   if (!id) return null;
@@ -548,7 +687,7 @@ export function numeroDeConcept(id: string | null | undefined): number | null {
 
 export const COACH_QUESTIONS: Record<number, Record<number, string>> = {
 
-  /* Etape affichee 1, le poeme. L'apprenant cherche la definition du maillon
+  /* Etape affichee 4, le poeme. L'apprenant cherche la definition du maillon
      qui vient d'apparaitre. Chaque question part du verbe du vers. */
   3: {
     1:  "Le poème commence par elle. Qu'est-ce qu'une construction assez solide pour qu'on bâtisse tout le reste dessus ?",
@@ -564,7 +703,7 @@ export const COACH_QUESTIONS: Record<number, Record<number, string>> = {
     11: "Le poème se referme sur elle. Qu'est-ce qui met fin à une confusion, au lieu de l'arbitrer ?"
   },
 
-  /* Etape affichee 2, l'histoire. L'apprenant relie le concept a l'episode
+  /* Etape affichee 3, l'histoire. L'apprenant relie le concept a l'episode
      reel de la chasse a Vulcain. */
   2: {
     1:  "Cherchez ce que personne ne songeait à mettre en doute, au point qu'on a préféré inventer une planète.",
@@ -580,7 +719,7 @@ export const COACH_QUESTIONS: Record<number, Record<number, string>> = {
     11: "Qu'est-ce qui a résolu Mercure sans jamais chercher Vulcain ?"
   },
 
-  /* Etape affichee 3, la theorie. L'apprenant relie le concept a sa notion
+  /* Etape affichee 2, la theorie. L'apprenant relie le concept a sa notion
      epistemologique generale. */
   1: {
     1:  "En science, ce mot ne veut pas dire hypothèse. Quel statut lui donne-t-on exactement ?",
@@ -596,12 +735,12 @@ export const COACH_QUESTIONS: Record<number, Record<number, string>> = {
     11: "Qu'est-ce qui remplace un cadre, au lieu de le réparer ?"
   },
 
-  /* Etape affichee 4, le laboratoire. L'apprenant juge si le cas presente
+  /* Etape affichee 1, le laboratoire. L'apprenant juge si le cas presente
      correspond exactement au concept affiche. La question porte sur le critere,
      jamais sur l'interet de l'histoire. */
   5: {
     1:  "Ce cas parle-t-il d'un cadre qui prédit, ou d'une simple opinion bien étayée ?",
-    2:  "Ce cas décrit-il une anomalie mesurée, ou seulement une chose surprenante ?",
+    2:  "L'écart vient-il de la nature, ou d'une faute dans le calcul lui-même ?",
     3:  "Ce cas conclut-il par ressemblance, ou par mesure ?",
     4:  "Le calcul décrit imite-t-il le système, ou se contente-t-il de le résumer ?",
     5:  "Ce cas parle-t-il de ce que le modèle ignorait, ou de ce que les chercheurs ignoraient ?",
@@ -609,6 +748,7 @@ export const COACH_QUESTIONS: Record<number, Record<number, string>> = {
     7:  "Le dispositif décrit pouvait-il donner tort à celui qui l'a monté ?",
     8:  "L'examen décrit vient-il de gens capables de refaire le travail ?",
     9:  "Le désaccord décrit reste-t-il entre spécialistes, ou en est-il sorti ?",
+    10: "Ce cas montre-t-il une anomalie isolée, ou des anomalies qui s'accumulent sans qu'un nouveau cadre soit prêt ?",
     11: "Ce cas remplace-t-il le cadre, ou se contente-t-il de l'ajuster ?"
   }
 };

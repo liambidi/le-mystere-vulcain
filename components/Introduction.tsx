@@ -10,11 +10,11 @@ interface IntroductionProps {
 // navigation en jeu, definie dans App.tsx sous PHASES : le visiteur doit
 // reconnaitre le meme objet une fois l'aventure commencee.
 const ETAPES = [
-  { verbe: "Reperer", titre: "Poeme", desc: "Entrer par la chaine de l'oeuvre, avec les liens Vulcain en mode facile." },
-  { verbe: "Relier", titre: "Histoire", desc: "Relier les concepts a Mercure, Le Verrier, Vulcain, la controverse et Einstein." },
-  { verbe: "Definir", titre: "Theorie", desc: "Stabiliser le vocabulaire scientifique et les definitions." },
-  { verbe: "Transferer", titre: "Laboratoire", desc: "Tester les notions sur d'autres cas scientifiques." },
-  { verbe: "Reformuler", titre: "Video", desc: "Terminer par une synthese critique du parcours." }
+  { verbe: "Découvrir", titre: "Vidéo", desc: "Voir le cycle de la science en entier, avant de le reconstruire soi-même." },
+  { verbe: "Recomposer", titre: "Poème", desc: "Reconstituer la chaîne de l'œuvre, avec les liens Vulcain en mode facile." },
+  { verbe: "Pressentir", titre: "Laboratoire", desc: "Juger dix-neuf cas réels de l'histoire des sciences à l'intuition, avant toute définition." },
+  { verbe: "Définir", titre: "Théorie", desc: "Stabiliser le vocabulaire scientifique et les définitions." },
+  { verbe: "Relier", titre: "Histoire", desc: "Relier les concepts à Mercure, Le Verrier, Vulcain, la controverse et Einstein." }
 ];
 
 export const Introduction: React.FC<IntroductionProps> = ({ onStart }) => {
@@ -54,7 +54,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onStart }) => {
       <div className="text-center space-y-8 mt-10">
         <div className="inline-flex items-center justify-center px-4 py-1.5 bg-space-800/60 backdrop-blur-sm rounded-full border border-space-gold/30 shadow-[0_0_20px_rgba(251,191,36,0.1)] mb-4 hover:border-space-gold/60 transition-colors cursor-default">
           <Star className="w-4 h-4 text-space-gold fill-space-gold animate-pulse mr-2" />
-          <span className="text-space-gold font-bold uppercase tracking-[0.2em] text-xs">Vulgariser une oeuvre par l'enquete</span>
+          <span className="text-space-gold font-bold uppercase tracking-[0.2em] text-xs">Vulgariser une œuvre par l'enquête</span>
         </div>
 
         {/* La question passe devant : elle donne une raison de rester avant
@@ -66,7 +66,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onStart }) => {
           Pourquoi a-t-on cherché pendant cinquante&nbsp;ans une planète qui n'existait pas ?
         </h2>
         <p className="text-lg md:text-2xl font-medium text-blue-300/90 tracking-wide">
-          La Theorie <span className="text-space-accent">que Pierre a batie</span>
+          La Théorie <span className="text-space-accent">que Pierre a bâtie</span>
         </p>
 
         <p className="text-xl md:text-2xl text-blue-200/85 max-w-4xl mx-auto leading-relaxed font-light">
@@ -100,7 +100,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onStart }) => {
           >
             <span className="libelle">{enSavoirPlus ? 'Replier' : 'En savoir plus'}</span>
             {!enSavoirPlus && (
-              <span className="sommaire">l'oeuvre &middot; le parcours &middot; la demarche</span>
+              <span className="sommaire">l'œuvre &middot; le parcours &middot; la démarche</span>
             )}
             <ChevronDown className="depliant-chevron w-4 h-4 shrink-0" aria-hidden="true" />
           </button>
@@ -128,11 +128,11 @@ export const Introduction: React.FC<IntroductionProps> = ({ onStart }) => {
                   <div className="bg-space-800/55 border border-space-accent/25 rounded-2xl p-5">
                     <div className="flex items-center gap-2 text-space-accent font-bold uppercase tracking-wider text-xs mb-3">
                       <BookOpen className="w-4 h-4" />
-                      L'oeuvre a comprendre
+                      L'œuvre à comprendre
                     </div>
                     <h4 className="text-xl font-bold text-white mb-2">{PEDAGOGICAL_FRAME.workTitle}</h4>
                     <p className="text-sm text-gray-300 leading-relaxed">
-                      Une chaine de concepts pour comprendre comment une theorie scientifique se construit, se fragilise, puis peut etre remplacee.
+                      Une chaîne de concepts pour comprendre comment une théorie scientifique se construit, se fragilise, puis peut être remplacée.
                     </p>
                   </div>
 
@@ -141,9 +141,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onStart }) => {
                       <Telescope className="w-4 h-4" />
                       L'exemple historique
                     </div>
-                    <h4 className="text-xl font-bold text-white mb-2">La planete Vulcain</h4>
+                    <h4 className="text-xl font-bold text-white mb-2">La planète Vulcain</h4>
                     <p className="text-sm text-gray-300 leading-relaxed">
-                      Le cas concret qui rend l'oeuvre visible : Mercure resiste aux calculs, Le Verrier propose Vulcain, Einstein change le cadre.
+                      Le cas concret qui rend l'œuvre visible : Mercure résiste aux calculs, Le Verrier propose Vulcain, Einstein change le cadre.
                     </p>
                   </div>
                 </div>
@@ -154,16 +154,16 @@ export const Introduction: React.FC<IntroductionProps> = ({ onStart }) => {
                   <div className="md:w-1/3">
                     <div className="flex items-center gap-3 mb-3">
                       <Route className="w-6 h-6 text-space-gold shrink-0" />
-                      <h3 className="text-space-gold font-bold uppercase tracking-[0.18em] text-xs">Comment on procede</h3>
+                      <h3 className="text-space-gold font-bold uppercase tracking-[0.18em] text-xs">Comment on procède</h3>
                     </div>
                     <p className="text-gray-300 leading-relaxed">
-                      Chaque niveau transforme l'oeuvre en experience : on part des concepts, on les voit dans Vulcain, puis on les restitue.
+                      Chaque niveau transforme l'œuvre en expérience : on découvre le cycle en vidéo, on tente le poème et des cas réels à l'intuition, on pose les concepts, puis on les voit dans Vulcain.
                     </p>
                   </div>
-                  <div className="md:w-2/3 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="md:w-2/3 grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {PEDAGOGICAL_FRAME.journey.map((step, index) => (
                       <div key={step.title} className="bg-white/5 border border-white/10 rounded-2xl p-4">
-                        <div className="text-space-gold text-xs font-black uppercase tracking-widest mb-2">Etape {index + 1}</div>
+                        <div className="text-space-gold text-xs font-black uppercase tracking-widest mb-2">Étape {index + 1}</div>
                         <h4 className="font-bold text-white mb-2">{step.title}</h4>
                         <p className="text-sm text-gray-400 leading-relaxed">{step.text}</p>
                       </div>
@@ -200,39 +200,39 @@ export const Introduction: React.FC<IntroductionProps> = ({ onStart }) => {
                   <div className="md:w-1/3 space-y-4">
                     <h3 className="text-3xl font-bold text-white flex items-center gap-3">
                       <Lightbulb className="w-8 h-8 text-yellow-400 fill-yellow-400/20" />
-                      Notre demarche
+                      Notre démarche
                     </h3>
                     <div className="h-1 w-20 bg-yellow-500 rounded-full" />
                     <p className="text-gray-300 leading-relaxed text-lg">
-                      L'objectif est de faire comprendre une demarche epistemologique : comment un savoir est fabrique, teste, conteste et reformule.
+                      L'objectif est de faire comprendre une démarche épistémologique : comment un savoir est fabriqué, testé, contesté et reformulé.
                     </p>
                   </div>
 
                   <div className="md:w-2/3 grid grid-cols-1 sm:grid-cols-3 gap-8">
                     <div className="space-y-3 p-4 rounded-xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors">
                       <div className="text-space-accent font-bold flex items-center gap-2 uppercase text-xs tracking-wider">
-                        <Users className="w-4 h-4" /> Maieutique
+                        <Users className="w-4 h-4" /> Maïeutique
                       </div>
-                      <p className="text-sm text-gray-400 leading-relaxed">Vous etes guide pour trouver le lien entre l'oeuvre et l'histoire par vous-meme.</p>
+                      <p className="text-sm text-gray-400 leading-relaxed">Vous êtes guidé pour trouver le lien entre l'œuvre et l'histoire par vous-même.</p>
                     </div>
                     <div className="space-y-3 p-4 rounded-xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors">
                       <div className="text-green-400 font-bold flex items-center gap-2 uppercase text-xs tracking-wider">
-                        <BrainCircuit className="w-4 h-4" /> Generation active
+                        <BrainCircuit className="w-4 h-4" /> Génération active
                       </div>
-                      <p className="text-sm text-gray-400 leading-relaxed">Associer, completer, justifier et reformuler aide a retenir l'oeuvre.</p>
+                      <p className="text-sm text-gray-400 leading-relaxed">Associer, compléter, justifier et reformuler aide à retenir l'œuvre.</p>
                     </div>
                     <div className="space-y-3 p-4 rounded-xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors">
                       <div className="text-orange-400 font-bold flex items-center gap-2 uppercase text-xs tracking-wider">
                         <Trophy className="w-4 h-4" /> Gamification
                       </div>
-                      <p className="text-sm text-gray-400 leading-relaxed">Le jeu donne un rythme, mais chaque action doit servir une comprehension precise.</p>
+                      <p className="text-sm text-gray-400 leading-relaxed">Le jeu donne un rythme, mais chaque action doit servir une compréhension précise.</p>
                     </div>
                     <div className="sm:col-span-3 space-y-3 p-4 rounded-xl bg-space-accent/10 border border-space-accent/20">
                       <div className="text-space-accent font-bold flex items-center gap-2 uppercase text-xs tracking-wider">
                         <PenLine className="w-4 h-4" /> Trace active
                       </div>
                       <p className="text-sm text-gray-300 leading-relaxed">
-                        Le carnet sert a preparer une phrase de restitution : comment Vulcain aide-t-elle a comprendre La Theorie que Pierre a batie ?
+                        Le carnet sert à préparer une phrase de restitution : comment Vulcain aide-t-elle à comprendre La Théorie que Pierre a bâtie ?
                       </p>
                     </div>
                   </div>
@@ -260,7 +260,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onStart }) => {
           <span className="font-bold text-gray-400 uppercase tracking-wider text-xs">Source & inspiration</span>
           <a href="https://www.universcience.fr/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-white transition-colors bg-white/5 px-4 py-2 rounded-full border border-white/5 hover:border-white/20">
             <BookOpen className="w-4 h-4" />
-            Base sur "La Theorie que Pierre a batie" - Universcience
+            Basé sur "La Théorie que Pierre a bâtie" - Universcience
           </a>
         </div>
 

@@ -307,7 +307,7 @@ export const GameLevel: React.FC<GameLevelProps> = ({
           {showClues && item.clue && !isMatched && (
             <span>Indice : {item.clue}</span>
           )}
-          <span>Source : {CONCEPT_SOURCE_LABELS[item.id] || "Lecture de l'oeuvre"}</span>
+          <span>Source : {CONCEPT_SOURCE_LABELS[item.id] || "Lecture de l'œuvre"}</span>
         </div>
       </div>
     );
@@ -354,7 +354,7 @@ export const GameLevel: React.FC<GameLevelProps> = ({
         <div className="mb-6 bg-red-500/10 border border-red-400/30 rounded-2xl p-4 backdrop-blur-sm relative z-30 animate-in fade-in slide-in-from-top-2">
           <div className="text-red-200 font-bold text-sm mb-1">Feedback d'erreur</div>
           <p className="text-sm text-red-100/85 leading-relaxed">
-            La carte choisie ne joue pas le meme role dans la chaine de l'oeuvre. Revenez au concept selectionne : cherchez si la proposition parle d'une definition, d'une preuve, d'une anomalie ou d'une autorite.
+            La carte choisie ne joue pas le même rôle dans la chaîne de l'œuvre. Revenez au concept sélectionné : cherchez si la proposition parle d'une définition, d'une preuve, d'une anomalie ou d'une autorité.
           </p>
         </div>
       )}
