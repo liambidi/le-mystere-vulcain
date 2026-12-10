@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Rocket, BrainCircuit, Star, Lightbulb, Users, Trophy, BookOpen, Route, PenLine, Telescope, ChevronDown } from 'lucide-react';
 import { PEDAGOGICAL_FRAME } from '../constants';
+import { OeuvreModal } from './OeuvreModal';
 
 interface IntroductionProps {
   onStart: () => void;
@@ -24,6 +25,12 @@ export const Introduction: React.FC<IntroductionProps> = ({ onStart }) => {
   const [enSavoirPlus, setEnSavoirPlus] = React.useState(false);
   const declencheurRef = React.useRef<HTMLButtonElement>(null);
   const contenuRef = React.useRef<HTMLDivElement>(null);
+
+  // Fenetre de l'oeuvre (poeme et fiche du livre). Fonctions stables, pour
+  // que la fenetre ne relance pas sa gestion du focus a chaque rendu.
+  const [oeuvreOuverte, setOeuvreOuverte] = React.useState(false);
+  const ouvrirOeuvre = React.useCallback(() => setOeuvreOuverte(true), []);
+  const fermerOeuvre = React.useCallback(() => setOeuvreOuverte(false), []);
 
   // Un panneau replie garde ses liens et ses boutons dans le document. Sans
   // inert, la tabulation part se perdre dans un contenu que personne ne voit,
@@ -258,15 +265,18 @@ export const Introduction: React.FC<IntroductionProps> = ({ onStart }) => {
       <div className="w-full mt-auto pt-12 border-t border-white/10 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500 gap-4">
         <div className="flex flex-col items-center md:items-start gap-2">
           <span className="font-bold text-gray-400 uppercase tracking-wider text-xs">Source & inspiration</span>
-          <a href="https://www.universcience.fr/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-white transition-colors bg-white/5 px-4 py-2 rounded-full border border-white/5 hover:border-white/20">
+          {/* Le texte francais n'est publie sur aucune page web : il vient de
+              Jean-Marc Levy-Leblond, Impasciences (Bayard, 2000, p. 35-36).
+              Le bouton ouvre donc l'oeuvre dans le jeu, poeme et fiche du livre. */}
+          <button type="button" onClick={ouvrirOeuvre} className="flex items-center gap-2 hover:text-white transition-colors bg-white/5 px-4 py-2 rounded-full border border-white/5 hover:border-white/20">
             <BookOpen className="w-4 h-4" />
-            Basé sur "La Théorie que Pierre a bâtie" - Universcience
-          </a>
+            Voir l'œuvre : La Théorie que Pierre a bâtie, J.-M. Lévy-Leblond (2000)
+          </button>
+          <OeuvreModal isOpen={oeuvreOuverte} onClose={fermerOeuvre} />
         </div>
 
         <div className="text-center md:text-right">
-          <p className="font-bold text-space-gold uppercase tracking-widest text-xs mb-1">Un jeu par Liam BIDI</p>
-          <p className="text-xs opacity-50 font-mono">React - Tailwind - Gemini AI</p>
+          <p className="font-bold text-space-gold uppercase tracking-widest text-xs">Un jeu par Liam BIDI</p>
         </div>
       </div>
     </div>

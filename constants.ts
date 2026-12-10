@@ -448,11 +448,11 @@ export const SOURCES_DATA = [
     url: "https://plato.stanford.edu/entries/thomas-kuhn/"
   },
   { 
-    author: "Universcience / Le Blob", 
-    work: "La Théorie que Pierre a bâtie", 
-    desc: "La vidéo originale et le poème qui ont inspiré la structure narrative de ce jeu. Une magnifique vulgarisation.",
-    category: "Vidéo",
-    url: "https://leblob.fr/"
+    author: "Jean-Marc Lévy-Leblond",
+    work: "La Théorie que Pierre a bâtie, dans Impasciences (2000)",
+    desc: "La comptine dont la chaîne de concepts structure ce jeu (Bayard, 2000, p. 35-36), adaptée de Frederick Winsor, The Space Child's Mother Goose (1958).",
+    category: "Livre",
+    url: "https://catalogue.bnf.fr/ark:/12148/cb375676641"
   },
   { 
     author: "NASA Solar System", 

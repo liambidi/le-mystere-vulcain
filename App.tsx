@@ -10,7 +10,7 @@ import { Introduction } from './components/Introduction';
 import { KnowledgeNotebook } from './components/KnowledgeNotebook';
 import { SourcesModal } from './components/SourcesModal';
 import { GameState, Match, GameItem, Level1Progress, Level2Progress, Level3Progress, Level5Progress } from './types';
-import { ArrowRight, Brain, History, Book, Feather, PlayCircle, Layers, Zap, Home, FlaskConical, Library, Eye, Gauge } from 'lucide-react';
+import { ArrowRight, Brain, History, Book, Feather, PlayCircle, Layers, Zap, Home, FlaskConical, Library, Eye, Gauge, ChevronLeft, ChevronRight } from 'lucide-react';
 import { LEVEL_1_DATA, LEVEL_2_DATA, LEVEL_3_PAGES, TRANSITION_QUIZ_1, TRANSITION_QUIZ_2, LEVEL_PEDAGOGY } from './constants';
 
 // Ordre du parcours, revu le 2026-12-10 : la video ouvre le jeu en mise en
@@ -314,7 +314,21 @@ export default function App() {
               {/* Frise de progression : un trait continu relie les cinq etapes,
                   les niveaux franchis restent marques. La navigation dit
                   desormais ou l'on en est, pas seulement ou l'on peut aller. */}
-              <nav className="frise flex flex-wrap justify-center" aria-label="Étapes du parcours">
+              {/* Deux chevrons discrets encadrent la frise : ils menent a l'etape
+                  d'avant ou d'apres, sans viser une pastille. Ils s'effacent aux
+                  deux bouts du parcours, la ou il n'y a plus d'etape ou aller. */}
+              <div className="flex items-start justify-center gap-1 max-w-full">
+              <button
+                type="button"
+                onClick={() => jumpToLevel(currentLevel - 1)}
+                disabled={currentLevel <= 1}
+                aria-label={currentLevel > 1 ? `Étape précédente : ${PHASES[currentLevel - 2].label}` : 'Étape précédente'}
+                title="Étape précédente"
+                className="chevron-frise shrink-0 grid place-items-center w-[30px] h-[30px] rounded-full text-white/35 hover:text-space-gold hover:bg-white/5 transition-colors disabled:opacity-0 disabled:pointer-events-none"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <nav className="frise flex flex-wrap justify-center min-w-0" aria-label="Étapes du parcours">
                 {PHASES.map((item) => {
                   const estCourant = currentLevel === item.lvl && gameState === GameState.PLAYING;
                   const estFranchi = item.lvl < currentLevel;
@@ -345,6 +359,17 @@ export default function App() {
                   );
                 })}
               </nav>
+              <button
+                type="button"
+                onClick={() => jumpToLevel(currentLevel + 1)}
+                disabled={currentLevel >= DERNIER_NIVEAU}
+                aria-label={currentLevel < DERNIER_NIVEAU ? `Étape suivante : ${PHASES[currentLevel].label}` : 'Étape suivante'}
+                title="Étape suivante"
+                className="chevron-frise shrink-0 grid place-items-center w-[30px] h-[30px] rounded-full text-white/35 hover:text-space-gold hover:bg-white/5 transition-colors disabled:opacity-0 disabled:pointer-events-none"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+              </div>
 
               {/* Difficulty Toggle */}
               {(['poem', 'history', 'theory'].includes(currentPhaseKind)) && gameState === GameState.PLAYING && (

@@ -187,12 +187,12 @@
         display: inline-flex;
         align-items: center;
         gap: 12px;
-        padding: 11px 26px;
+        padding: 13px 28px;
         border-radius: 999px;
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        background: rgba(30, 41, 59, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        background: rgba(30, 41, 59, 0.85);
         backdrop-filter: blur(4px);
-        color: #cbd5e1;
+        color: #f1f5f9;
         white-space: nowrap;
         transition: border-color 0.25s ease, color 0.25s ease,
           box-shadow 0.25s ease, transform 0.25s ease;
@@ -203,21 +203,24 @@
         box-shadow: 0 0 24px rgba(56, 189, 248, 0.14);
         transform: translateY(-1px);
       }
+      /* Libelle et sommaire agrandis et eclaircis le 2026-12-10 : a 0,72 rem
+         et 0,62 rem en gris fonce, le bouton ferme se lisait mal sur le fond
+         spatial. */
       .depliant-declencheur .libelle {
-        font-size: 0.72rem;
+        font-size: 0.85rem;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.18em;
+        letter-spacing: 0.14em;
       }
       /* Annoncer ce qu'il y a derriere : un "En savoir plus" aveugle ne dit
          pas s'il cache une ligne ou quatre ecrans. */
       .depliant-declencheur .sommaire {
         font-family: ui-monospace, 'Cascadia Code', monospace;
-        font-size: 0.62rem;
-        letter-spacing: 0.06em;
-        color: #64748b;
+        font-size: 0.78rem;
+        letter-spacing: 0.04em;
+        color: #cbd5e1;
         padding-left: 12px;
-        border-left: 1px solid rgba(255, 255, 255, 0.12);
+        border-left: 1px solid rgba(255, 255, 255, 0.25);
       }
       .depliant-chevron {
         transition: transform 0.42s cubic-bezier(0.22, 0.61, 0.36, 1);
