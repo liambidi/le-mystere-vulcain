@@ -4,10 +4,18 @@
 // texte fixe. On paie la generation une seule fois, les MP3 sont ranges dans le
 // projet, et aucune cle n'est jamais envoyee au navigateur des apprenants.
 //
+// VOIX RETENUE (choix de Liam, 2026-12-10) : Marine, voix de la bibliotheque
+// ElevenLabs, identifiant Uzw1MMvdK6ceBzGkH2Lq, modele eleven_v4, stabilite 0.45.
+// Les 11 MP3 produits avec ces reglages sont dans public/audio/poeme/ : le jeu
+// les lit tels quels et n'appelle jamais l'API. Ce script ne sert qu'a les
+// refaire, par exemple si le texte du poeme change dans constants.ts.
+// Attention : la voix d'une bibliotheque peut etre retiree par son auteur. Les
+// MP3 deja generes restent valables, seule une regeneration serait impossible.
+//
 // Usage :
-//   node scripts/generer-voix-poeme.mjs --voix <voice_id> --pages 1,4 --dossier banc-voix-poeme/marine
-//   node scripts/generer-voix-poeme.mjs --voix <voice_id> --dossier public/audio/poeme
-// Sans --pages, les 11 pages sont generees.
+//   node scripts/generer-voix-poeme.mjs                  (les 11 pages, voix Marine)
+//   node scripts/generer-voix-poeme.mjs --pages 3,7      (seulement ces pages)
+//   node scripts/generer-voix-poeme.mjs --voix <voice_id> --dossier banc-voix-poeme/essai
 //
 // La cle est lue dans .env.local (ligne ELEVENLABS_API_KEY=...), jamais affichee.
 
@@ -24,10 +32,10 @@ const option = (nom) => {
   const i = args.indexOf(nom);
   return i >= 0 ? args[i + 1] : undefined;
 };
-const voix = option("--voix");
+const VOIX_MARINE = "Uzw1MMvdK6ceBzGkH2Lq";
+const voix = option("--voix") ?? VOIX_MARINE;
 const dossier = path.resolve(RACINE, option("--dossier") ?? "public/audio/poeme");
 const stabilite = Number(option("--stabilite") ?? 0.45); // plus bas = plus de jeu, plus haut = plus regulier
-if (!voix) throw new Error("Il manque --voix <voice_id>");
 
 // --- 2. Lire la cle sans l'afficher ---
 const env = fs.readFileSync(path.join(RACINE, ".env.local"), "utf8");

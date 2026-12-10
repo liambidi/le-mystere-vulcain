@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banc d'écoute : la voix du poème</title>
+<style>
+  :root { --encre:#1d1b18; --papier:#f6f1e7; --carte:#fffdf8; --trait:#ddd3c2; --accent:#8a3b12; --doux:#6b6257; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--papier); color:var(--encre); font:17px/1.6 Georgia, "Times New Roman", serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 48px 24px 80px; }
+  h1 { font-size: 2rem; line-height:1.2; margin:0 0 8px; }
+  .chapo { color:var(--doux); margin:0 0 28px; }
+  blockquote { margin:0 0 36px; padding:16px 20px; background:var(--carte); border-left:4px solid var(--accent); white-space:pre-line; font-style:italic; }
+  h2 { font: 700 .8rem system-ui, sans-serif; text-transform:uppercase; letter-spacing:.08em; color:var(--doux); margin:32px 0 12px; }
+  .grille { display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap:14px; }
+  .voix { background:var(--carte); border:1px solid var(--trait); border-radius:10px; padding:14px 16px; }
+  .voix h3 { margin:0; font-size:1.15rem; }
+  .voix p { margin:2px 0 10px; color:var(--doux); font-size:.92rem; }
+  .voix .duree { font: 600 .8rem system-ui, sans-serif; color:var(--accent); }
+  audio { width:100%; }
+  .voix:has(audio:not([paused])) { }
+  footer { margin-top:40px; color:var(--doux); font-size:.92rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Quelle voix pour le poème ?</h1>
+  <p class="chapo">Les six voix lisent la même page 4, avec les mêmes réglages (Eleven v4, stabilité 0,45, ton « malicieux »). Écoute-les, puis donne-moi un nom.</p>
+
+  <blockquote>Et voici la Simulation Numérique,
+Qui infirme l'Argument Qualitatif,
+Qui masque l'Erreur de Signe,
+Qui mine la Théorie que Pierre a bâtie.</blockquote>
+
+  <h2>Voix féminines</h2>
+  <div class="grille">
+    <article class="voix"><h3>Marine</h3><p>Parisienne, chaleureuse, captivante</p><audio controls preload="metadata" src="marine/page-04.mp3"></audio><span class="duree">9,0 s</span></article>
+    <article class="voix"><h3>Mathilde</h3><p>Grave, texturée, très expressive</p><audio controls preload="metadata" src="mathilde/page-04.mp3"></audio><span class="duree">8,6 s</span></article>
+    <article class="voix"><h3>Julia</h3><p>Narratrice parisienne, déjà dans ton compte</p><audio controls preload="metadata" src="julia/page-04.mp3"></audio><span class="duree">9,0 s</span></article>
+  </div>
+
+  <h2>Voix masculines</h2>
+  <div class="grille">
+    <article class="voix"><h3>Romain</h3><p>Jeune, détendu, conversationnel</p><audio controls preload="metadata" src="romain/page-04.mp3"></audio><span class="duree">8,4 s</span></article>
+    <article class="voix"><h3>Pierre</h3><p>Grave, documentaire, un peu mystérieux</p><audio controls preload="metadata" src="pierre/page-04.mp3"></audio><span class="duree">8,6 s</span></article>
+    <article class="voix"><h3>Enrick</h3><p>Narrateur calme, déjà dans ton compte</p><audio controls preload="metadata" src="enrick/page-04.mp3"></audio><span class="duree">8,3 s</span></article>
+  </div>
+
+  <footer>Un seul lecteur joue à la fois. Durée : à texte identique, une durée plus longue veut dire un débit plus posé.</footer>
+</main>
+<script>
+  // Lancer une voix met les autres en pause, pour comparer proprement.
+  const lecteurs = document.querySelectorAll("audio");
+  lecteurs.forEach((a) => a.addEventListener("play", () => {
+    lecteurs.forEach((b) => { if (b !== a) b.pause(); });
+  }));
+</script>
+</body>
+</html>
