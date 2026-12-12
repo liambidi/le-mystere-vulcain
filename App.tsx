@@ -401,7 +401,9 @@ export default function App() {
         </div>
       </header>
 
-      <main className="relative z-20 min-h-[calc(100vh-140px)] flex flex-col items-center justify-center p-4">
+      <main className={`relative z-20 min-h-[calc(100vh-140px)] flex flex-col items-center p-4 ${
+        gameState === GameState.PLAYING && currentPhaseKind === 'video' ? 'justify-start' : 'justify-center'
+      }`}>
         
         {/* INTRO SCREEN */}
         {gameState === GameState.INTRO && (
@@ -460,7 +462,6 @@ export default function App() {
             ) : (
               <Level4 
                 onComplete={handleLevelComplete}
-                calmMode={calmMode}
               />
             )}
           </>

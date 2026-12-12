@@ -606,7 +606,7 @@ export const LEVEL_INSTRUCTIONS = {
     tip: "Écoutez la voix du narrateur pour vous imprégner du rythme."
   },
   4: {
-    title: "Avant l'Enquête",
+    title: "Avant l’enquête",
     text: "Regardez d'abord. Cette vidéo raconte comment la science avance, non pas en ligne droite, mais en cercles. Ne cherchez pas à tout retenir : les étapes suivantes vous feront comprendre.",
     tip: "Gardez en tête un mot qui vous intrigue : vous le retrouverez dans le poème."
   },
